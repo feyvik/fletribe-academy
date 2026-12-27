@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Certificate, Profile, Submission } from '../../data/models';
-import { allDays, formatDateTime, isBonus, lessonInfo, lessonKey, mainDays } from '../../lib/course';
+import { allDays, isBonus, lessonInfo, lessonKey, mainDays } from '../../lib/course';
+import { formatDateTime } from '../../lib/format';
 import { adminUsers, errorText, supabase } from '../../lib/supabase';
 import { Icon } from '../../components/Icon';
 import { SubmissionReview } from './shared';
@@ -75,7 +76,7 @@ export default function StudentDetail() {
               <p className="m-0 font-semibold">Delete {student.full_name}? Their account and all their answers are removed. This can't be undone.</p>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setConfirmRemove(false)} className="rounded-md px-4 py-2 text-sm font-semibold">Keep</button>
-                <button type="button" onClick={remove} disabled={busy} className="fle-btn fle-btn-sm bg-coral text-white hover:opacity-90">Delete student</button>
+                <button type="button" onClick={remove} disabled={busy} className="fle-btn fle-btn-sm bg-danger text-on-primary hover:opacity-90">Delete student</button>
               </div>
             </div>
           )}

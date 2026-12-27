@@ -11,7 +11,7 @@ import { PageHeader } from '../components/PageHeader';
 export default function Certificates() {
   const { profile, isAdmin } = useAuth();
   const navigate = useNavigate();
-  const [mine, setMine] = useState<Certificate[]>([]);
+  const [mine, setMine] = useState<Certificate[] | null>(isAdmin ? [] : null); // null while loading
   const [number, setNumber] = useState('');
 
   useEffect(() => {
@@ -33,6 +33,7 @@ export default function Certificates() {
         Anyone can open the certificate link to confirm it is genuine.
       </PageHeader>
 
+      {!mine ? <p role="status" className="text-muted">Loading…</p> : <>
       {mine.map((c) => (
         <section key={c.number} className="mb-8 rounded-lg bg-brand p-6 text-white sm:p-8">
           <p className="m-0 font-semibold text-lime">Your certificate is ready</p>
@@ -73,6 +74,7 @@ export default function Certificates() {
         </section>
         </div>
       </div>
+      </>}
     </>
   );
 }

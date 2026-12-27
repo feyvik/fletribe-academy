@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { StudentSummary } from '../../data/models';
-import { mainDays, certificateDate } from '../../lib/course';
+import { mainDays } from '../../lib/course';
+import { certificateDate } from '../../lib/format';
 import { adminUsers, errorText, supabase } from '../../lib/supabase';
 import type { CertificateSend } from './shared';
 import { PageHeader } from '../../components/PageHeader';
@@ -181,11 +182,11 @@ export default function CertificatesAdmin() {
                     <Link to={`/verify/${c.number}`} className="text-accent hover:underline">View</Link>
                     {confirmRevoke === c.number ? (
                       <>
-                        <button type="button" onClick={() => revoke(c.number)} className="ml-3 rounded bg-fri px-2 py-1 text-white">Confirm revoke</button>
-                        <button type="button" onClick={() => setConfirmRevoke(null)} className="ml-2 text-muted">Keep</button>
+                        <button type="button" onClick={() => revoke(c.number)} className="ml-3 rounded bg-danger px-2 py-1 text-on-primary">Confirm revoke</button>
+                        <button type="button" onClick={() => setConfirmRevoke(null)} className="ml-2 px-2 py-1 text-muted">Keep</button>
                       </>
                     ) : (
-                      <button type="button" onClick={() => setConfirmRevoke(c.number)} className="ml-3 text-fri">Revoke</button>
+                      <button type="button" onClick={() => setConfirmRevoke(c.number)} className="ml-1 px-2 py-1 text-fri">Revoke</button>
                     )}
                   </td>
                 </tr>

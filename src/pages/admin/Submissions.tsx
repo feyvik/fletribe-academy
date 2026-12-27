@@ -55,9 +55,9 @@ export default function Submissions() {
       </PageHeader>
 
       {loading ? (
-        <p className="text-muted">Loading submissions…</p>
+        <p role="status" className="text-muted">Loading submissions…</p>
       ) : error ? (
-        <p className="font-semibold text-fri">{error}</p>
+        <p role="alert" className="font-semibold text-fri">{error}</p>
       ) : items.length === 0 ? (
         <p className="rounded-lg border border-dashed border-line p-8 text-center text-muted">
           {status === 'pending' ? 'All caught up. Nothing is waiting for feedback.' : 'No submissions yet.'}

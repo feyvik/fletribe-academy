@@ -53,19 +53,19 @@ export default function ChangePassword() {
         <form className="mt-8 grid gap-5" onSubmit={onSubmit} noValidate>
           <div className="grid gap-1.5">
             <label htmlFor="current" className="text-sm font-semibold">{profile.must_change_password ? 'Temporary password' : 'Current password'}</label>
-            <input id="current" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} className={field} />
+            <input id="current" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} aria-describedby={error ? 'password-error' : undefined} className={field} />
           </div>
           <div className="grid gap-1.5">
             <label htmlFor="next" className="text-sm font-semibold">New password</label>
-            <input id="next" type="password" autoComplete="new-password" aria-describedby="next-hint" value={next} onChange={(e) => setNext(e.target.value)} className={field} />
+            <input id="next" type="password" autoComplete="new-password" aria-describedby={error ? 'next-hint password-error' : 'next-hint'} value={next} onChange={(e) => setNext(e.target.value)} className={field} />
             <span id="next-hint" className="text-xs text-muted">At least 8 characters.</span>
           </div>
           <div className="grid gap-1.5">
             <label htmlFor="confirm" className="text-sm font-semibold">Type the new password again</label>
-            <input id="confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={field} />
+            <input id="confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} aria-describedby={error ? 'password-error' : undefined} className={field} />
           </div>
 
-          {error && <p className="rounded-md bg-fri-soft px-3 py-2 text-sm font-semibold text-fri" role="alert">{error}</p>}
+          {error && <p id="password-error" className="rounded-md bg-fri-soft px-3 py-2 text-sm font-semibold text-fri" role="alert">{error}</p>}
 
           <button type="submit" disabled={busy} className="fle-btn fle-btn-primary fle-btn-lg">
             {busy ? 'Saving…' : 'Save password'}

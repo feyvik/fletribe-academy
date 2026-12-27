@@ -104,7 +104,7 @@ export function SubmissionForm({
       )}
 
       {showForm ? (
-        <form className="grid gap-5" onSubmit={onSubmit} noValidate>
+        <form className="grid gap-5" onSubmit={onSubmit} noValidate aria-describedby={error ? 'answers-error' : undefined}>
           <fieldset disabled={isAdmin} className="m-0 grid min-w-0 gap-7 border-0 p-0">
             {mode === 'assignment' && (
               <div className="grid gap-1.5">
@@ -153,7 +153,7 @@ export function SubmissionForm({
             </div>
           </fieldset>
 
-          {error && <p className="m-0 rounded-md bg-fri-soft px-3 py-2 text-sm font-semibold text-fri" role="alert">{error}</p>}
+          {error && <p id="answers-error" className="m-0 rounded-md bg-fri-soft px-3 py-2 text-sm font-semibold text-fri" role="alert">{error}</p>}
 
           {!isAdmin && (
             <div className="flex flex-wrap items-center gap-3">

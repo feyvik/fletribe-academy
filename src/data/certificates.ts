@@ -15,10 +15,10 @@ export const CERTIFICATE_SETTINGS = {
     title: "Founder FLE TRIBE LTD",
     signature: "/brand/signature.webp",
   },
-  /** Optional partner logo shown top right, e.g. { src: '/brand/partner.png', name: 'Partner' }. */
-  partnerLogo: null as { src: string; name: string } | null,
-  /** Logos for partners named on individual certificates (certificates.partner). */
-  partnerLogos: { 'Startup Graveyard': '/brand/startup-graveyard.png' } as Record<string, string>,
+  /** Optional partner logo shown top right, e.g. { src: '/brand/partner.png', name: 'Partner', width: 500, height: 150 }. */
+  partnerLogo: null as { src: string; name: string; width: number; height: number } | null,
+  /** Logos for partners named on individual certificates (certificates.partner), with each file's own size so the page doesn't jump. */
+  partnerLogos: { 'Startup Graveyard': { src: '/brand/startup-graveyard.png', width: 507, height: 151 } } as Record<string, { src: string; width: number; height: number }>,
 };
 
 /** Shown at /verify/sample with a "SAMPLE" watermark, to preview the design. */

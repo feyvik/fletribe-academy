@@ -42,7 +42,7 @@ export default function Content() {
         Each lesson shows one YouTube video, uploaded video or PDF. Fridays can carry the assignment brief.
       </PageHeader>
 
-      {error && <p className="mb-4 font-semibold text-fri">{error}</p>}
+      {error && <p role="alert" className="mb-4 font-semibold text-fri">{error}</p>}
 
       <div className="grid gap-6 xl:grid-cols-[260px_minmax(0,1fr)] xl:gap-8">
         <div className="xl:hidden">
@@ -178,7 +178,7 @@ function MediaRow({ lessonKey, day, title, media, onChange }: {
               </button>
               {media && (confirmRemove ? (
                 <>
-                  <button type="button" onClick={remove} className="fle-btn fle-btn-sm bg-coral text-white hover:opacity-90">Confirm remove</button>
+                  <button type="button" onClick={remove} className="fle-btn fle-btn-sm bg-danger text-on-primary hover:opacity-90">Confirm remove</button>
                   <button type="button" onClick={() => setConfirmRemove(false)} className="px-2 py-1.5 text-muted">Keep</button>
                 </>
               ) : (
@@ -190,9 +190,9 @@ function MediaRow({ lessonKey, day, title, media, onChange }: {
 
         {editing && (
           <div className="mt-4 grid gap-4 rounded-md bg-sunk p-4">
-            <div className="flex gap-1 text-sm font-semibold" role="tablist">
-              <button type="button" role="tab" aria-selected={source === 'youtube'} onClick={() => setSource('youtube')} className={tab(source === 'youtube')}>YouTube link</button>
-              <button type="button" role="tab" aria-selected={source === 'file'} onClick={() => setSource('file')} className={tab(source === 'file')}>Upload video or PDF</button>
+            <div className="flex gap-1 text-sm font-semibold" role="group" aria-label="Where the file comes from">
+              <button type="button" aria-pressed={source === 'youtube'} onClick={() => setSource('youtube')} className={tab(source === 'youtube')}>YouTube link</button>
+              <button type="button" aria-pressed={source === 'file'} onClick={() => setSource('file')} className={tab(source === 'file')}>Upload video or PDF</button>
             </div>
             <div className="grid gap-1.5">
               <label htmlFor={`${lessonKey}-title`} className="text-sm font-semibold">Title <span className="font-normal text-muted">(optional)</span></label>

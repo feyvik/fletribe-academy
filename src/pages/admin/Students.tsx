@@ -1,14 +1,16 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { Suspense, lazy, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { StudentSummary } from '../../data/models';
-import { mainDays, formatDateTime } from '../../lib/course';
+import { mainDays } from '../../lib/course';
+import { formatDateTime } from '../../lib/format';
 import { adminUsers, errorText, supabase } from '../../lib/supabase';
 import { CredentialsCard, type SignInDetails } from './shared';
 import { Icon } from '../../components/Icon';
 import { PageHeader } from '../../components/PageHeader';
 import { Pagination } from '../../components/Pagination';
 import { usePagination } from '../../lib/pagination';
-import { OtherPrograms } from './OtherPrograms';
+
+const OtherPrograms = lazy(() => import('./OtherPrograms').then((m) => ({ default: m.OtherPrograms })));
 
 /** Add students (there is no public sign-up) and see everyone's progress. */
 export default function Students() {
@@ -116,9 +118,9 @@ export default function Students() {
         )}
       </h2>
       {loading ? (
-        <p className="text-muted">Loading students…</p>
+        <p role="status" className="text-muted">Loading students…</p>
       ) : loadError ? (
-        <p className="font-semibold text-fri">{loadError}</p>
+        <p role="alert" className="font-semibold text-fri">{loadError}</p>
       ) : students.length === 0 ? (
         <p className="rounded-lg border border-dashed border-line p-8 text-center text-muted">No students yet. Use “Add student” to create the first account.</p>
       ) : (
@@ -166,13 +168,13 @@ export default function Students() {
                     {confirmDelete === s.id ? (
                       <span className="inline-flex items-center gap-2">
                         <span className="text-fri">Delete {s.full_name} and all their answers?</span>
-                        <button type="button" onClick={() => remove(s.id)} disabled={deleting} className="rounded bg-fri px-2.5 py-1 text-white disabled:opacity-60">
+                        <button type="button" onClick={() => remove(s.id)} disabled={deleting} className="rounded bg-danger px-2.5 py-1 text-on-primary disabled:opacity-60">
                           {deleting ? 'Deleting…' : 'Delete'}
                         </button>
-                        <button type="button" onClick={() => setConfirmDelete(null)} className="text-muted">Keep</button>
+                        <button type="button" onClick={() => setConfirmDelete(null)} className="px-2 py-1 text-muted">Keep</button>
                       </span>
                     ) : (
-                      <button type="button" onClick={() => setConfirmDelete(s.id)} className="text-fri hover:underline">Delete</button>
+                      <button type="button" onClick={() => setConfirmDelete(s.id)} className="px-2 py-1 text-fri hover:underline">Delete</button>
                     )}
                   </td>
                 </tr>
@@ -183,7 +185,8 @@ export default function Students() {
       )}
       <Pagination {...pager} label="Students" />
 
-      <OtherPrograms />
+      {/* Below the student table, so it loads after it: the page doesn't jump when the table appears. */}
+      {!loading && <Suspense fallback={null}><OtherPrograms /></Suspense>}
     </>
   );
 }

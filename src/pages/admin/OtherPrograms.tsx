@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { StudentRecord } from '../../data/models';
-import { certificateDate, formatDateTime } from '../../lib/course';
+import { certificateDate, formatDateTime } from '../../lib/format';
 import { errorText, supabase } from '../../lib/supabase';
 import { Icon } from '../../components/Icon';
 import { Pagination } from '../../components/Pagination';
@@ -131,7 +131,7 @@ export function OtherPrograms() {
   if (loading) return null;
   if (error && records.length === 0) {
     return (
-      <p className="mt-10 font-semibold text-fri">
+      <p className="mt-10 font-semibold text-fri" role="alert">
         Other programs couldn't load: {error}
       </p>
     );
@@ -229,7 +229,7 @@ export function OtherPrograms() {
                               <span className="font-semibold text-fri">
                                 Delete {r.full_name}'s record?{cert ? ` Certificate ${cert.number} stays valid.` : ''}
                               </span>
-                              <button type="button" onClick={() => remove(r.id)} className="fle-btn fle-btn-sm bg-coral text-white hover:opacity-90">Delete</button>
+                              <button type="button" onClick={() => remove(r.id)} className="fle-btn fle-btn-sm bg-danger text-on-primary hover:opacity-90">Delete</button>
                               <button type="button" onClick={() => setConfirmDelete(null)} className="fle-btn fle-btn-ghost fle-btn-sm">Keep</button>
                             </>
                           ) : (

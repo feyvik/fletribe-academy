@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { LessonMedia } from '../data/models';
 import { Icon } from './Icon';
-import { youtubeId } from '../lib/course';
+import { youtubeId } from '../lib/format';
 import { MEDIA_BUCKET, supabase } from '../lib/supabase';
 
 /** Short-lived link to a private file in the lesson-media bucket (only works for unlocked lessons). */
@@ -55,13 +55,19 @@ export function MediaPlayer({ media }: { media?: LessonMedia }) {
   if (failed) {
     return <p className="rounded-lg bg-fri-soft p-4 text-sm font-semibold text-fri">This file couldn't be loaded. Refresh the page to try again.</p>;
   }
-  if (!fileUrl) return <div className="aspect-video w-full animate-pulse rounded-lg bg-sunk" aria-label="Loading" />;
+  // While the link is being made, a grey box of the same size holds the file's place so the page doesn't jump.
+  const loading = <span role="status" className="sr-only">Loading…</span>;
 
   if (media.kind === 'video') {
     return (
       <figure className="m-0">
         {media.title && <figcaption className="mb-2 font-semibold">{media.title}</figcaption>}
-        <video className="aspect-video w-full rounded-lg bg-black" src={fileUrl} controls preload="metadata" playsInline />
+        {fileUrl ? (
+          <video className="aspect-video w-full rounded-lg bg-black" src={fileUrl} controls preload="metadata" playsInline
+                 aria-label={media.title || 'Lesson video'} />
+        ) : (
+          <div className="aspect-video w-full animate-pulse rounded-lg bg-sunk">{loading}</div>
+        )}
       </figure>
     );
   }
@@ -71,13 +77,17 @@ export function MediaPlayer({ media }: { media?: LessonMedia }) {
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
         <figcaption className="font-semibold">{media.title || 'Lesson PDF'}</figcaption>
         <div className="flex gap-2 text-sm font-semibold">
-          <a href={fileUrl} target="_blank" rel="noopener" className="fle-btn fle-btn-secondary fle-btn-sm">
+          <a href={fileUrl ?? undefined} target="_blank" rel="noopener" className="fle-btn fle-btn-secondary fle-btn-sm">
             Open in new tab <Icon name="external" className="size-4" />
           </a>
-          <a href={`${fileUrl}&download=`} className="fle-btn fle-btn-primary fle-btn-sm">Download</a>
+          <a href={fileUrl ? `${fileUrl}&download=` : undefined} className="fle-btn fle-btn-primary fle-btn-sm">Download</a>
         </div>
       </div>
-      <iframe loading="lazy" className="h-[75vh] min-h-[420px] w-full rounded-lg border border-line bg-surface" src={`${fileUrl}#view=FitH`} title={media.title || 'Lesson PDF'} />
+      {fileUrl ? (
+        <iframe loading="lazy" className="block h-[75vh] min-h-[420px] w-full rounded-lg border border-line bg-surface" src={`${fileUrl}#view=FitH`} title={media.title || 'Lesson PDF'} />
+      ) : (
+        <div className="h-[75vh] min-h-[420px] w-full animate-pulse rounded-lg bg-sunk">{loading}</div>
+      )}
       <p className="mt-2 text-sm text-muted">If the PDF doesn't show on your phone, use "Open in new tab".</p>
     </figure>
   );

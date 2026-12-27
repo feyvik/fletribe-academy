@@ -76,6 +76,7 @@ export default function Login() {
                 autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                aria-describedby={error ? "login-error" : undefined}
                 className="fle-input"
               />
             </div>
@@ -88,7 +89,7 @@ export default function Login() {
                   type="button"
                   className="-my-2 -mr-2 inline-flex min-h-10 min-w-12 items-center justify-center px-2 text-sm font-semibold text-accent"
                   aria-controls="password"
-                  aria-pressed={showPassword}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword((s) => !s)}>
                   {showPassword ? "Hide" : "Show"}
                 </button>
@@ -99,12 +100,14 @@ export default function Login() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                aria-describedby={error ? "login-error" : undefined}
                 className="fle-input"
               />
             </div>
 
             {error && (
               <p
+                id="login-error"
                 className="rounded-md bg-fri-soft px-3 py-2 text-sm font-semibold text-fri"
                 role="alert">
                 {error}

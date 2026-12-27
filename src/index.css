@@ -72,7 +72,8 @@
     text-wrap: balance;
     line-height: 1.15;
   }
-  a:focus-visible, button:focus-visible, input:focus-visible {
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible,
+  summary:focus-visible, [tabindex='0']:focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
   }
   /* Inline code coming from the curriculum text */
@@ -105,7 +106,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; scroll-behavior: auto !important; }
+  *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
 /* Printing a certificate: only the certificate itself, on one A4 landscape page. */

@@ -62,7 +62,7 @@ export default function Verify() {
       <main>
 
       {state === 'loading' && <p role="status" className="text-muted">Checking certificate…</p>}
-      {state === 'error' && <p className="font-semibold text-fri">Couldn't check this certificate right now. Refresh the page to try again.</p>}
+      {state === 'error' && <p role="alert" className="font-semibold text-fri">Couldn't check this certificate right now. Refresh the page to try again.</p>}
       {state === 'missing' && (
         <div className="grid max-w-xl gap-3">
           <h1 className="text-3xl font-extrabold">Certificate not found</h1>

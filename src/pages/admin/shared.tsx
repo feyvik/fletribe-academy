@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { LinkList, Linkify } from '../../components/Linkify';
 import type { Submission } from '../../data/models';
-import { formatDateTime, lessonInfo } from '../../lib/course';
+import { lessonInfo } from '../../lib/course';
+import { formatDateTime } from '../../lib/format';
 import { adminUsers, errorText, supabase } from '../../lib/supabase';
 
 export interface SignInDetails {
