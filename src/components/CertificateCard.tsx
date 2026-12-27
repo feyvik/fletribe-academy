@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { CERTIFICATE_SETTINGS as settings } from '../data/certificates';
 import type { Certificate } from '../data/models';
-import { certificateDate } from '../lib/course';
+import { certificateDate } from '../lib/format';
 import './Certificate.css';
 
 /**
@@ -14,6 +14,12 @@ const CERT_FONTS = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700
 function useCertificateFonts() {
   useEffect(() => {
     if (document.querySelector(`link[href="${CERT_FONTS}"]`)) return;
+    // The font files come from a second address: connect to it while the stylesheet downloads.
+    const connect = document.createElement('link');
+    connect.rel = 'preconnect';
+    connect.href = 'https://fonts.gstatic.com';
+    connect.crossOrigin = 'anonymous';
+    document.head.append(connect);
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = CERT_FONTS;
@@ -26,14 +32,14 @@ export function CertificateCard({ certificate, sample = false }: { certificate: 
   // Certificates from other programs carry their own program, length and partner.
   const program = certificate.program || settings.program;
   const duration = certificate.duration || settings.duration;
-  const partnerSrc = certificate.partner ? settings.partnerLogos[certificate.partner] : undefined;
-  const partner = partnerSrc && certificate.partner ? { src: partnerSrc, name: certificate.partner } : settings.partnerLogo;
+  const partnerFile = certificate.partner ? settings.partnerLogos[certificate.partner] : undefined;
+  const partner = partnerFile && certificate.partner ? { ...partnerFile, name: certificate.partner } : settings.partnerLogo;
   return (
     <div className="cert-frame">
       <article className="cert" aria-label={`Certificate of completion for ${certificate.full_name}`}>
         <header className="cert-top">
           <img src="/brand/logo.webp" alt="FLE TRIBE" width={1200} height={432} decoding="async" className="cert-logo" />
-          {partner && <img className="cert-partner" src={partner.src} alt={partner.name} />}
+          {partner && <img className="cert-partner" src={partner.src} alt={partner.name} width={partner.width} height={partner.height} decoding="async" />}
         </header>
 
         <section className="cert-band">

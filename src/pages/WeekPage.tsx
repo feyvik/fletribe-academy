@@ -1,13 +1,15 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
-import { Orientation } from '../components/Orientation';
 import type { DayKey } from '../data/models';
 import { DAY_NAMES, getWeek, weekLabel, weekOrder, weekHeading } from '../lib/course';
 import { useProgress } from '../lib/progress';
 import { dayStatus } from '../lib/status';
 import { PageHeader } from '../components/PageHeader';
 import { StatusDot } from '../components/StatusDot';
+
+// Only Week 00 shows this, so only Week 00 downloads it.
+const Orientation = lazy(() => import('../components/Orientation').then((m) => ({ default: m.Orientation })));
 
 export default function WeekPage() {
   const { weekId = '' } = useParams();
@@ -78,7 +80,7 @@ export default function WeekPage() {
         })}
       </ol>
 
-      {w.extra === 'orientation' && <Orientation />}
+      {w.extra === 'orientation' && <Suspense fallback={null}><Orientation /></Suspense>}
 
       <nav className="mt-10 flex justify-between gap-3" aria-label="Weeks">
         {prev ? (

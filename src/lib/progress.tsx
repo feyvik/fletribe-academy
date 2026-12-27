@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { DayKey, LessonMedia, Submission } from '../data/models';
 import { useAuth } from './auth';
 import { DAY_KEYS, isBonus, lessonKey, mainDays } from './course';
@@ -39,14 +39,17 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  /** How many submissions there were when the media list was last fetched. */
+  const mediaCount = useRef(0);
+  const userId = profile?.id;
 
   useEffect(() => {
-    if (!profile) return;
+    if (!userId) return;
     let cancelled = false;
     setLoading(true);
     setError('');
     Promise.all([
-      supabase.from('submissions').select('*').eq('user_id', profile.id),
+      supabase.from('submissions').select('*').eq('user_id', userId),
       supabase.from('lesson_media').select('*'), // row level security only returns unlocked lessons
     ]).then(([s, m]) => {
       if (cancelled) return;
@@ -56,24 +59,27 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         setLoading(false);
         return;
       }
-      setSubs(Object.fromEntries(((s.data ?? []) as Submission[]).map((x) => [x.lesson_key, x])));
+      const loaded = Object.fromEntries(((s.data ?? []) as Submission[]).map((x) => [x.lesson_key, x]));
+      mediaCount.current = Object.keys(loaded).length;
+      setSubs(loaded);
       setMediaRows(Object.fromEntries(((m.data ?? []) as LessonMedia[]).map((x) => [x.lesson_key, x])));
       setLoading(false);
     });
     return () => {
       cancelled = true;
     };
-  }, [profile, attempt]);
+  }, [userId, attempt]);
 
   // Media becomes visible as lessons unlock, so reload it whenever progress grows.
   const completedCount = Object.keys(subs).length;
   useEffect(() => {
-    if (!profile || loading) return;
+    if (!userId || loading || mediaCount.current === completedCount) return;
+    mediaCount.current = completedCount;
     supabase
       .from('lesson_media')
       .select('*')
       .then(({ data }) => setMediaRows(Object.fromEntries(((data ?? []) as LessonMedia[]).map((x) => [x.lesson_key, x]))));
-  }, [completedCount, profile, loading]);
+  }, [completedCount, userId, loading]);
 
   // Main course: days open in order, up to the first one not yet submitted.
   const frontier = useMemo(() => {

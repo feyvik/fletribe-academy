@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { allDays, bonusWeekIds, certificateDate, formatDateTime, isBonus, lessonKey, mainDays, weekOrder, youtubeId } from './course';
+import { allDays, bonusWeekIds, isBonus, lessonKey, mainDays, weekOrder } from './course';
+import { certificateDate, formatDateTime, youtubeId } from './format';
 
 describe('course structure', () => {
   it('has a 20-week main course (120 days) followed by the optional bonus courses', () => {

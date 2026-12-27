@@ -11,11 +11,15 @@ const loadAdminLayout = () => import('./layouts/AdminLayout');
 const loadHome = () => import('./pages/Home');
 const loadWeek = () => import('./pages/WeekPage');
 const loadLesson = () => import('./pages/LessonPage');
+const loadLogin = () => import('./pages/Login');
+const loadVerify = () => import('./pages/Verify');
 const loadStudents = () => import('./pages/admin/Students');
 
-// A layout only asks for its page once it has checked who is signed in. Starting both downloads now saves that wait.
+// Start the page's download straight away. Otherwise it waits for the app to start and, on signed-in pages, for the sign-in check.
 // Failures are ignored here: the page asks again when it's shown, and ErrorBoundary handles it if that fails too.
 const early: [RegExp, (() => Promise<unknown>)[]][] = [
+  [/^\/login\/?$/, [loadLogin]],
+  [/^\/verify\/[^/]+/, [loadVerify]],
   [/^\/$/, [loadStudentLayout, loadHome]],
   [/^\/weeks\/[^/]+\/?$/, [loadStudentLayout, loadWeek]],
   [/^\/weeks\/[^/]+\/[^/]+/, [loadStudentLayout, loadLesson]],
@@ -25,9 +29,9 @@ early.find(([path]) => path.test(location.pathname))?.[1].forEach((load) => load
 
 const StudentLayout = lazy(loadStudentLayout);
 const AdminLayout = lazy(loadAdminLayout);
-const Login = lazy(() => import('./pages/Login'));
+const Login = lazy(loadLogin);
 const ChangePassword = lazy(() => import('./pages/ChangePassword'));
-const Verify = lazy(() => import('./pages/Verify'));
+const Verify = lazy(loadVerify);
 const Home = lazy(loadHome);
 const WeekPage = lazy(loadWeek);
 const LessonPage = lazy(loadLesson);
