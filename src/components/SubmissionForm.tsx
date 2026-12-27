@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth';
 import { dayLabel, neighbour } from '../lib/course';
 import { useProgress } from '../lib/progress';
 import { errorText } from '../lib/supabase';
+import { Icon } from './Icon';
 import { LinkList, Linkify } from './Linkify';
 
 const MAX_LINKS = 5;
@@ -86,12 +87,12 @@ export function SubmissionForm({
   const showForm = isAdmin || editing;
 
   return (
-    <section className="rounded-lg border-t-4 border-lime bg-surface p-5 shadow-sm ring-1 ring-line sm:p-6" aria-labelledby="answers-heading">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="answers-heading" className="text-2xl font-extrabold text-accent">{heading}</h2>
+    <section className="panel p-5 sm:p-8" aria-labelledby="answers-heading">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="answers-heading" className="text-xl font-bold">{heading}</h2>
         {submission && !isAdmin && (
           <span className={`fle-tag ${submission.reviewed_at ? 'fle-tag-lime' : 'fle-tag-primary'}`}>
-            {submission.reviewed_at ? 'Reviewed' : 'Submitted · awaiting review'}
+            {submission.reviewed_at ? 'Reviewed' : 'Awaiting review'}
           </span>
         )}
       </div>
@@ -104,7 +105,7 @@ export function SubmissionForm({
 
       {showForm ? (
         <form className="grid gap-5" onSubmit={onSubmit} noValidate>
-          <fieldset disabled={isAdmin} className="m-0 grid gap-5 border-0 p-0">
+          <fieldset disabled={isAdmin} className="m-0 grid min-w-0 gap-7 border-0 p-0">
             {mode === 'assignment' && (
               <div className="grid gap-1.5">
                 <label htmlFor="sub-link" className="font-semibold">Link to your work</label>
@@ -126,7 +127,7 @@ export function SubmissionForm({
             ))}
 
             {/* Optional links: GitHub repos, CodePens, articles that helped, screenshots… */}
-            <div className="grid gap-2 rounded-md bg-sunk p-4">
+            <div className="grid gap-3 border-t border-line pt-6">
               <div>
                 <span className="font-semibold">{mode === 'assignment' ? 'More links' : 'Links'} <span className="font-normal text-muted">(optional)</span></span>
                 <p className="m-0 text-sm text-muted">Add up to {MAX_LINKS} links: your code on GitHub or CodePen, screenshots, or articles that helped you.</p>
@@ -145,8 +146,8 @@ export function SubmissionForm({
               ))}
               {links.length < MAX_LINKS && (
                 <button type="button" onClick={() => setLinks((all) => [...all, ''])}
-                        className="justify-self-start rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-semibold hover:border-fg">
-                  + Add a link
+                        className="fle-btn fle-btn-secondary fle-btn-sm justify-self-start">
+                  <Icon name="plus" className="size-4" /> Add a link
                 </button>
               )}
             </div>
@@ -168,7 +169,7 @@ export function SubmissionForm({
           {justSubmitted && next && (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md bg-lime px-4 py-3 text-ink">
               <span className="font-semibold">Submitted. {dayLabel(next.weekId, next.day)} is now unlocked.</span>
-              <Link to={`/weeks/${next.weekId}/${next.day}`} className="font-bold underline">Go to it →</Link>
+              <Link to={`/weeks/${next.weekId}/${next.day}`} className="font-bold underline">Go to it</Link>
             </div>
           )}
           <dl className="grid gap-4">

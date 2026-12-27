@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FLE TRIBE · Frontend Developer Program</title>
     <meta name="description" content="FLE TRIBE's 5-month Frontend Developer Program: learn HTML, CSS, Bootstrap, JavaScript and React step by step, build real projects, and ship your app live on Vercel." />
-    <meta name="theme-color" content="#3f09c9" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1e1b22" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/brand/icon.png" />
-    <link rel="canonical" href="__SITE_URL__/" />
 
     <!-- Link previews (WhatsApp, LinkedIn, Facebook, X). __SITE_URL__ is filled in at build time (see vite.config.ts). -->
     <meta property="og:type" content="website" />
@@ -25,12 +25,21 @@
     <meta name="twitter:description" content="From &quot;what is a browser?&quot; to shipping a React app in 5 months." />
     <meta name="twitter:image" content="__SITE_URL__/brand/og-image.jpg" />
 
-    <!-- Connect early to the servers every page needs -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Connect early to the database, and fetch the two fonts every page starts with alongside the styles -->
     <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
-    <!-- Montserrat + Plus Jakarta Sans: FLE TRIBE brand fonts. The certificate's fonts load only when a certificate is shown. -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+    <link rel="preload" as="font" type="font/woff2" href="/src/assets/fonts/plus-jakarta-sans-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/src/assets/fonts/montserrat-latin.woff2" crossorigin />
+
+    <!-- Tells search engines this is a course and who runs it -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": "Frontend Developer Program",
+        "description": "A 5-month program: learn HTML, CSS, Bootstrap, JavaScript and React step by step, build real projects, and ship your app live on Vercel.",
+        "provider": { "@type": "EducationalOrganization", "name": "FLE TRIBE", "url": "https://fletribe.org" }
+      }
+    </script>
   </head>
   <body>
     <noscript>FLE TRIBE's learning app needs JavaScript. Please turn it on to sign in.</noscript>

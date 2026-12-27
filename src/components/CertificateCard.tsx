@@ -32,14 +32,14 @@ export function CertificateCard({ certificate, sample = false }: { certificate: 
     <div className="cert-frame">
       <article className="cert" aria-label={`Certificate of completion for ${certificate.full_name}`}>
         <header className="cert-top">
-          <img src="/brand/logo.png" alt="FLE TRIBE" width={1200} height={432} decoding="async" className="cert-logo" />
+          <img src="/brand/logo.webp" alt="FLE TRIBE" width={1200} height={432} decoding="async" className="cert-logo" />
           {partner && <img className="cert-partner" src={partner.src} alt={partner.name} />}
         </header>
 
         <section className="cert-band">
           <span className="cert-tab cert-tab-top" aria-hidden="true" />
           <span className="cert-tab cert-tab-bottom" aria-hidden="true" />
-          <h1 className="cert-title">Certificate</h1>
+          <p className="cert-title">Certificate</p>
           <p className="cert-subtitle">of completion</p>
           <p className="cert-presented">Presented to</p>
         </section>
@@ -55,7 +55,7 @@ export function CertificateCard({ certificate, sample = false }: { certificate: 
 
         <footer className="cert-foot">
           <div className="cert-sign">
-            {settings.signer.signature && <img className="cert-signature" src={settings.signer.signature} alt="" />}
+            {settings.signer.signature && <img className="cert-signature" src={settings.signer.signature} alt="" width={640} height={483} decoding="async" />}
             <b className="cert-signer">{settings.signer.name}</b>
             <span>{settings.signer.title}</span>
           </div>

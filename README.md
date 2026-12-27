@@ -94,4 +94,5 @@ Any static host works (Netlify, Vercel, Cloudflare Pages). Build command `npm ru
 | Videos per lesson (verified YouTube links) | `content/videos.json` |
 | Certificate wording, signer, optional signature image / partner logo | `src/data/certificates.ts` (images in `public/brand/`) |
 | Logos and login poster | `public/brand/` (official FLE TRIBE files) |
-| Brand colors and fonts | `src/index.css` |
+| Brand colors | `src/index.css` |
+| Brand fonts (served from the app itself) | `src/fonts.css`, files in `src/assets/fonts/` |

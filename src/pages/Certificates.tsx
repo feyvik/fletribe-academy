@@ -28,31 +28,39 @@ export default function Certificates() {
 
   return (
     <>
-      <PageHeader eyebrow="After the program" title="Certificate of completion">
+      <PageHeader title="Certificate of completion">
         Every student who completes the Frontend Developer Program receives a FLE TRIBE certificate with its own certificate number.
         Anyone can open the certificate link to confirm it is genuine.
       </PageHeader>
 
       {mine.map((c) => (
-        <section key={c.number} className="mb-8 rounded-2xl bg-brand p-6 text-white">
-          <div className="font-mono text-xs font-semibold uppercase tracking-[0.1em] text-lime">Your certificate is ready</div>
+        <section key={c.number} className="mb-8 rounded-lg bg-brand p-6 text-white sm:p-8">
+          <p className="m-0 font-semibold text-lime">Your certificate is ready</p>
           <p className="mt-2 text-2xl font-extrabold">Congratulations, {c.full_name}.</p>
           <p className="mt-1 text-white/80">Certificate No: <b className="font-mono text-white">{c.number}</b></p>
-          <Link to={`/verify/${c.number}`} className="mt-4 fle-btn fle-btn-win fle-btn-lg hover:brightness-95">View, download and share →</Link>
+          <Link to={`/verify/${c.number}`} className="fle-btn fle-btn-win fle-btn-lg mt-6 hover:brightness-95">View, download and share</Link>
         </section>
       ))}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-lg border border-line bg-surface p-6">
+      <div className="grid gap-10 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <section>
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-bold">What it looks like</h2>
+          <Link to="/verify/sample" className="text-sm font-semibold text-accent hover:underline">Open the sample full size</Link>
+        </div>
+        <CertificateCard certificate={SAMPLE_CERTIFICATE} sample />
+      </section>
+        <div className="grid content-start gap-8">
+        <section>
           <h2 className="mb-3 text-lg font-bold">How to earn it</h2>
-          <ol className="list-decimal space-y-1.5 pl-5">
+          <ol className="list-decimal space-y-3 pl-5 marker:font-semibold marker:text-accent">
             <li>Submit every lesson, assignment and reflection in the main course (Weeks 00–19). Each one unlocks the next. Bonus courses are optional.</li>
             <li>Attend the Saturday reviews and explain your work.</li>
             <li>Ship the Week 18 capstone and present it on demo day.</li>
             <li>Get feedback on all your work. Once FLE TRIBE has reviewed every day, your certificate is issued automatically, emailed to you and shown on this page.</li>
           </ol>
         </section>
-        <section className="rounded-lg border border-line bg-surface p-6">
+        <section className="border-t border-line pt-8">
           <h2 className="mb-3 text-lg font-bold">Verify a certificate</h2>
           <form className="grid gap-3" onSubmit={find}>
             <label htmlFor="cert-number" className="text-sm font-semibold">Certificate number</label>
@@ -63,17 +71,8 @@ export default function Certificates() {
             </div>
           </form>
         </section>
-      </div>
-
-      <section className="mt-10">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-bold">What it looks like</h2>
-          <Link to="/verify/sample" className="text-sm font-semibold text-accent hover:underline">Open the full-size sample →</Link>
         </div>
-        <Link to="/verify/sample" className="block max-w-3xl" aria-label="Open the sample certificate">
-          <CertificateCard certificate={SAMPLE_CERTIFICATE} sample />
-        </Link>
-      </section>
+      </div>
     </>
   );
 }

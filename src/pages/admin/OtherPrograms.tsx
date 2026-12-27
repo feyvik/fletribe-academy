@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { StudentRecord } from '../../data/models';
 import { certificateDate, formatDateTime } from '../../lib/course';
 import { errorText, supabase } from '../../lib/supabase';
+import { Icon } from '../../components/Icon';
 import { Pagination } from '../../components/Pagination';
 import { usePagination } from '../../lib/pagination';
 
@@ -137,12 +138,12 @@ export function OtherPrograms() {
   }
 
   return (
-    <section className="mt-12">
+    <section className="mt-14">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">
             Other programs <span className="text-muted">({records.length})</span>
-            <span className="ml-2 text-sm font-semibold text-muted">· {certs.length} with a certificate</span>
+            <span className="ml-2 text-sm font-semibold text-muted">{certs.length} with a certificate</span>
           </h2>
           <p className="text-sm text-muted">Records of students on other FLE TRIBE programs. They can't sign in to this app.</p>
         </div>
@@ -155,25 +156,25 @@ export function OtherPrograms() {
               </select>
             </label>
           )}
-          {!adding && <button type="button" onClick={() => setAdding(true)} className="fle-btn fle-btn-secondary fle-btn-md">+ Add a record</button>}
+          {!adding && <button type="button" onClick={() => setAdding(true)} className="fle-btn fle-btn-secondary fle-btn-md"><Icon name="plus" className="size-4" /> Add a record</button>}
         </div>
       </div>
 
       {error && <p className="mb-3 font-semibold text-fri" role="alert">{error}</p>}
       {adding && (
-        <div className="mb-4 rounded-lg border border-line bg-surface p-5">
+        <div className="panel mb-4 p-5 sm:p-6">
           <h3 className="mb-3 text-base font-bold">Add a student record</h3>
           <RecordForm initial={EMPTY} programs={knownPrograms} onSave={add} onCancel={() => setAdding(false)} />
         </div>
       )}
 
       {records.length > 0 && (<>
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-        <table className="w-full min-w-[860px] border-collapse text-[15px]">
+      <div className="panel relative overflow-x-auto">
+        <table className="data-table min-w-[860px]">
           <thead>
-            <tr className="eyebrow text-left">
-              <th className="px-4 py-3">Student</th><th className="px-4 py-3">Program</th><th className="px-4 py-3">Phone</th>
-              <th className="px-4 py-3">Joined</th><th className="px-4 py-3">Certificate</th><th className="px-4 py-3"><span className="sr-only">Details</span></th>
+            <tr>
+              <th>Student</th><th>Program</th><th>Phone</th>
+              <th>Joined</th><th>Certificate</th><th><span className="sr-only">Details</span></th>
             </tr>
           </thead>
           <tbody>
@@ -181,15 +182,15 @@ export function OtherPrograms() {
               const cert = certificateFor(r.id);
               return (
                 <Fragment key={r.id}>
-                  <tr className="border-t border-line align-middle">
-                    <td className="px-4 py-3">
+                  <tr className="align-middle">
+                    <td>
                       <div className="font-semibold">{r.full_name}</div>
                       {r.email && <div className="text-sm text-muted">{r.email}</div>}
                     </td>
-                    <td className="px-4 py-3 text-sm">{r.program}</td>
-                    <td className="px-4 py-3 font-mono text-sm">{r.phone ?? 'N/A'}</td>
-                    <td className="px-4 py-3 text-sm">{r.joined_at ? formatDateTime(r.joined_at) : 'N/A'}</td>
-                    <td className="px-4 py-3 text-sm">
+                    <td className="text-sm">{r.program}</td>
+                    <td className="font-mono text-sm">{r.phone ?? 'N/A'}</td>
+                    <td className="text-sm">{r.joined_at ? formatDateTime(r.joined_at) : 'N/A'}</td>
+                    <td className="text-sm">
                       {cert ? (
                         <Link to={`/verify/${cert.number}`} className="fle-tag fle-tag-lime font-mono hover:brightness-95"
                               title={`Issued ${certificateDate(cert.issued_on)}`}>
@@ -199,7 +200,7 @@ export function OtherPrograms() {
                         <span className="text-muted">N/A</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right text-sm font-semibold">
+                    <td className="text-right text-sm font-semibold">
                       <button type="button" onClick={() => setOpen(open === r.id ? null : r.id)} aria-expanded={open === r.id} className="text-accent hover:underline">
                         {open === r.id ? 'Hide' : 'Details'}
                       </button>
@@ -217,7 +218,7 @@ export function OtherPrograms() {
                           <dt className="font-semibold">Heard about us</dt><dd className="m-0">{r.heard_from || 'N/A'}</dd>
                           <dt className="font-semibold">Headshot</dt>
                           <dd className="m-0">
-                            {r.headshot_url ? <a href={r.headshot_url} target="_blank" rel="noopener noreferrer" className="text-accent underline">Open in Google Drive ↗</a> : 'N/A'}
+                            {r.headshot_url ? <a href={r.headshot_url} target="_blank" rel="noopener noreferrer" className="text-accent underline">Open in Google Drive</a> : 'N/A'}
                           </dd>
                           {r.notes && (<><dt className="font-semibold">Notes</dt><dd className="m-0">{r.notes}</dd></>)}
                         </dl>

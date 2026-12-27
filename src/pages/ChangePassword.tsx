@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { ThemedLogo } from '../components/Logo';
 import { useAuth } from '../lib/auth';
@@ -13,6 +13,10 @@ export default function ChangePassword() {
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    document.title = 'Choose your password · FLE TRIBE';
+  }, []);
 
   if (loading) return null;
   if (!profile) return <Navigate to="/login" replace />;

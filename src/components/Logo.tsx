@@ -3,7 +3,7 @@
  * variant 'full' = mark with the stacked "FLE TRIBE" wordmark (the kit's primary logo), 'icon' = mark only.
  * tone 'color' = brand-blue mark + raisin wordmark, 'white' = all white, for brand-blue or dark backgrounds.
  * Width and height match each SVG's shape so the page doesn't jump while it loads; CSS sets the displayed size.
- * (Emails and the printed certificate keep the PNG versions, because many email apps can't show SVG.)
+ * (Emails keep the PNG versions, because many email apps can't show SVG; the certificate uses logo.webp.)
  */
 const FILES = {
   full: { color: '/brand/fle-tribe-logo-primary.svg', white: '/brand/fle-tribe-logo-primary-white.svg', width: 260, height: 95 },

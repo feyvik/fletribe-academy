@@ -42,13 +42,13 @@ export default function Submissions() {
     setPage(1);
   };
 
-  const tab = (active: boolean) => `rounded-md px-3 py-1.5 ${active ? 'bg-lime text-ink' : 'text-white/80 hover:text-white'}`;
+  const tab = (active: boolean) => `min-h-9 rounded-sm px-3 ${active ? 'bg-surface shadow-sm' : 'text-muted hover:text-fg'}`;
   return (
     <>
-      <PageHeader eyebrow="Admin" title="Submissions" actions={
-        <div className="flex rounded-md bg-white/10 p-1 text-sm font-semibold" role="group" aria-label="Filter">
-          <button type="button" onClick={() => changeStatus('pending')} className={tab(status === 'pending')}>Needs review</button>
-          <button type="button" onClick={() => changeStatus('all')} className={tab(status === 'all')}>All</button>
+      <PageHeader title="Submissions" actions={
+        <div className="flex rounded-md bg-sunk p-1 text-sm font-semibold" role="group" aria-label="Filter">
+          <button type="button" aria-pressed={status === 'pending'} onClick={() => changeStatus('pending')} className={tab(status === 'pending')}>Needs review</button>
+          <button type="button" aria-pressed={status === 'all'} onClick={() => changeStatus('all')} className={tab(status === 'all')}>All</button>
         </div>
       }>
         Answers, assignments and reflections from students. Feedback appears on the student's lesson.

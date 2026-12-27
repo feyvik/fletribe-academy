@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './fonts.css';
 /* FLE Tribe brand kit: loaded straight from fle-tribe-brand-kit/, the single source for brand tokens and components. */
 @import '../fle-tribe-brand-kit/styles/fle-tokens.css';
 @import '../fle-tribe-brand-kit/styles/fle-components.css';
@@ -8,20 +9,6 @@
   including its dark theme (device setting, or data-theme="dark|light" on <html>).
   Note: the kit's --surface is the page background; the app's "surface" utility is a card (kit: surface-raised).
 */
-:root {
-  /* Sidebar: soft brand lavender, solid brand colour only for the active week */
-  --side-bg: var(--primary-soft);
-  --side-fg: var(--ink);
-  --side-muted: var(--ink-muted);
-  --side-label: var(--primary);
-  --side-card: var(--surface-raised);
-  --side-hover: color-mix(in srgb, var(--primary) 10%, var(--primary-soft));
-  --side-active-bg: var(--primary);
-  --side-active-fg: var(--on-primary);
-  --side-done: var(--primary);
-  --side-line: color-mix(in srgb, var(--primary) 16%, var(--primary-soft));
-}
-
 @theme inline {
   --color-bg: var(--surface);
   --color-surface: var(--surface-raised);
@@ -57,16 +44,6 @@
   --color-brand: var(--brand-blue);
   --color-ink: var(--on-lime);
   --color-raisin: var(--raisin);
-  --color-side: var(--side-bg);
-  --color-side-fg: var(--side-fg);
-  --color-side-muted: var(--side-muted);
-  --color-side-label: var(--side-label);
-  --color-side-card: var(--side-card);
-  --color-side-hover: var(--side-hover);
-  --color-side-active: var(--side-active-bg);
-  --color-side-active-fg: var(--side-active-fg);
-  --color-side-done: var(--side-done);
-  --color-side-line: var(--side-line);
 
   --font-display: var(--font-heading);
   --font-sans: var(--font-body);
@@ -104,8 +81,22 @@
   }
 }
 
+/* Small quiet label above a value or title. */
 @utility eyebrow {
-  @apply font-sans text-xs leading-4 font-bold uppercase tracking-[0.08em] text-muted; /* kit: text-overline */
+  @apply font-sans text-[13px] leading-5 font-semibold text-muted;
+}
+
+/* The one container style: a flat, hairline-bordered surface. Shadows are kept for things that float. */
+@utility panel {
+  @apply rounded-lg border border-line bg-surface;
+}
+
+/* Admin tables. Put inside a "panel overflow-x-auto" wrapper. */
+@layer components {
+  .data-table { @apply w-full border-collapse text-[15px]; }
+  .data-table th { @apply px-5 py-3 text-left text-[13px] font-semibold text-muted; }
+  .data-table td { @apply px-5 py-3.5; }
+  .data-table tbody tr { @apply border-t border-line; }
 }
 
 /* Phones: 16px text in fields so iPhones don't zoom in when a field is tapped (the kit uses 15px). */

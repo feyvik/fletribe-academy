@@ -2,8 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import { Logo, ThemedLogo } from "../components/Logo";
+import { ThemedLogo } from "../components/Logo";
 import { useAuth } from "../lib/auth";
+import { usePageMeta } from "../lib/pageMeta";
 import { errorText, supabaseConfigured } from "../lib/supabase";
 
 export default function Login() {
@@ -15,6 +16,13 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  usePageMeta({
+    title: "Sign in · FLE TRIBE Frontend Developer Program",
+    description:
+      "Sign in to FLE TRIBE's 5-month Frontend Developer Program: HTML, CSS, Bootstrap, JavaScript and React, from your first page to a live app.",
+    canonical: "/login",
+  });
 
   if (!loading && profile)
     return <Navigate to={profile.role === "admin" ? "/admin" : "/"} replace />;
@@ -41,134 +49,106 @@ export default function Login() {
 
   return (
     // On large screens the page is exactly one screen tall, so it never scrolls; the photo shrinks to fit.
-    <div className="grid min-h-dvh lg:h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:overflow-hidden">
-      {/* Brand panel: logo, program, headline and the Forge · Learn · Evolve photo from the poster */}
-      <aside className="relative flex flex-col gap-6 overflow-clip overscroll-none bg-[#3908c5] px-6 pb-8 pt-7 text-white sm:px-10 lg:h-dvh lg:gap-8 lg:px-14 lg:py-10">
-        <span
-          className="absolute left-0 top-0 h-2.5 w-32 rounded-br-full bg-lime lg:h-3 lg:w-48"
-          aria-hidden="true"
-        />
-        <span
-          className="absolute bottom-0 right-0 h-2.5 w-32 rounded-tl-full bg-lime lg:h-3 lg:w-56"
-          aria-hidden="true"
-        />
-        <Logo
-          variant="icon"
-          tone="white"
-          decorative
-          className="pointer-events-none absolute -bottom-24 -right-24 h-120 opacity-[0.06]"
-        />
+    <div className="grid min-h-dvh bg-surface lg:h-dvh lg:grid-cols-2 lg:overflow-hidden">
+      <main className="flex flex-col px-6 py-8 sm:px-10 lg:h-dvh lg:overflow-y-auto lg:px-14 lg:py-10">
+        <ThemedLogo className="h-10 lg:h-12" />
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
+          <h1 className="text-3xl font-extrabold tracking-tight">Sign in</h1>
+          <p className="mt-2 text-muted">Pick up where you left off in the Frontend Developer Program.</p>
 
-        <Logo
-          tone="white"
-          className="relative h-10 shrink-0 self-start lg:h-14"
-        />
+          {!supabaseConfigured && (
+            <p
+              className="mt-6 rounded-md bg-fri-soft px-3 py-2 text-sm font-semibold text-fri"
+              role="alert">
+              The app isn't connected to Supabase yet. Add VITE_SUPABASE_URL
+              and VITE_SUPABASE_ANON_KEY to the .env file.
+            </p>
+          )}
 
-        <div className="relative flex min-h-0 flex-1 flex-col gap-6 lg:justify-center lg:gap-8">
-          <div className="grid max-w-136 shrink-0 gap-3 lg:gap-4">
-            <div className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-lime">
-              Frontend Developer Program
+          <form className="mt-8 grid gap-5" onSubmit={onSubmit} noValidate>
+            <div className="grid gap-1.5">
+              <label htmlFor="email" className="text-sm font-semibold">
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="fle-input"
+              />
             </div>
-            <p className="m-0 font-display text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl xl:text-[2.75rem]">
-              From "what is a browser?" to shipping a{" "}
-              <span className="text-lime">React</span> app.
-            </p>
-          </div>
-          <img
-            src="/brand/login-photo.jpg"
-            width={560}
-            height={560}
-            fetchPriority="high"
-            decoding="async"
-            alt="FLE TRIBE students learning together on laptops. Forge, Learn, Evolve."
-            className="hidden min-h-0 w-full max-w-lg shrink object-contain object-left lg:block"
-          />
-        </div>
+            <div className="grid gap-1.5">
+              <div className="flex items-center justify-between">
+                <label htmlFor="password" className="text-sm font-semibold">
+                  Password
+                </label>
+                <button
+                  type="button"
+                  className="-my-2 -mr-2 inline-flex min-h-10 min-w-12 items-center justify-center px-2 text-sm font-semibold text-accent"
+                  aria-controls="password"
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((s) => !s)}>
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="fle-input"
+              />
+            </div>
 
-        <div className="relative flex shrink-0 flex-wrap items-center justify-between gap-2 text-sm text-white/75">
-          <span>Website: fletribe.org</span>
-        </div>
-      </aside>
-
-      <main className="flex flex-col lg:h-dvh lg:overflow-y-auto">
-        <div className="flex flex-1 items-center justify-center px-4 py-12">
-          <div className="w-full max-w-sm">
-            <ThemedLogo className="mb-10 hidden h-12 lg:block" />
-            <h1 className="text-3xl font-extrabold tracking-tight">Sign in</h1>
-
-            <p className="mt-8 text-sm text-muted">
-              Accounts are created by FLE TRIBE when you join the program and
-              sent to your email. If you haven't received your account details,
-              contact <a href="mailto:support@fletribe.org" className="inline-block py-1.5 text-accent underline hover:no-underline">
-                support@fletribe.org
-              </a>
-            </p>
-
-            {!supabaseConfigured && (
+            {error && (
               <p
-                className="mt-6 rounded-md bg-fri-soft px-3 py-2 text-sm font-semibold text-fri"
+                className="rounded-md bg-fri-soft px-3 py-2 text-sm font-semibold text-fri"
                 role="alert">
-                The app isn't connected to Supabase yet. Add VITE_SUPABASE_URL
-                and VITE_SUPABASE_ANON_KEY to the .env file.
+                {error}
               </p>
             )}
 
-            <form className="mt-8 grid gap-5" onSubmit={onSubmit} noValidate>
-              <div className="grid gap-1.5">
-                <label htmlFor="email" className="text-sm font-semibold">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="username"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="fle-input"
-                />
-              </div>
-              <div className="grid gap-1.5">
-                <div className="flex items-center justify-between">
-                  <label htmlFor="password" className="text-sm font-semibold">
-                    Password
-                  </label>
-                  <button
-                    type="button"
-                    className="-my-2 -mr-2 inline-flex min-h-10 min-w-12 items-center justify-center px-2 text-sm font-semibold text-accent"
-                    aria-controls="password"
-                    aria-pressed={showPassword}
-                    onClick={() => setShowPassword((s) => !s)}>
-                    {showPassword ? "Hide" : "Show"}
-                  </button>
-                </div>
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="fle-input"
-                />
-              </div>
-
-              {error && (
-                <p
-                  className="rounded-md bg-fri-soft px-3 py-2 text-sm font-semibold text-fri"
-                  role="alert">
-                  {error}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={busy}
-                className="fle-btn fle-btn-primary fle-btn-lg">
-                {busy ? "Signing in…" : "Sign in"}
-              </button>
-            </form>
-          </div>
+            <button
+              type="submit"
+              disabled={busy}
+              className="fle-btn fle-btn-primary fle-btn-lg">
+              {busy ? "Signing in…" : "Sign in"}
+            </button>
+          </form>
+          <p className="mt-8 border-t border-line pt-6 text-sm text-muted">
+            Accounts are created by FLE TRIBE when you join the program and
+            sent to your email. If you haven't received your account details,
+            contact <a href="mailto:support@fletribe.org" className="inline-block py-1.5 text-accent underline hover:no-underline">
+              support@fletribe.org
+            </a>
+          </p>
         </div>
       </main>
+
+      {/* The Forge · Learn · Evolve photo from the poster. Its background is this exact purple, so it blends in. */}
+      <aside className="hidden min-h-0 p-3 pl-0 lg:block">
+        <div className="flex h-full flex-col gap-8 rounded-2xl bg-[#3908c5] p-10 text-white xl:p-14">
+          <p className="m-0 max-w-[18ch] shrink-0 font-display text-4xl font-extrabold leading-[1.1] tracking-tight xl:text-5xl">
+            From "what is a browser?" to shipping a React app.
+          </p>
+          {/* This panel is hidden on small screens, so they get an empty image instead of downloading the photo. */}
+          <picture className="contents">
+            <source media="(max-width: 1023px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+            <img
+              src="/brand/login-photo.webp"
+              width={560}
+              height={560}
+              fetchPriority="high"
+              decoding="async"
+              alt="FLE TRIBE students learning together on laptops. Forge, Learn, Evolve."
+              className="min-h-0 w-full flex-1 object-contain object-left-bottom"
+            />
+          </picture>
+        </div>
+      </aside>
     </div>
   );
 }

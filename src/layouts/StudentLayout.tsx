@@ -1,10 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { FullPageMessage } from '../components/FullPageMessage';
-import { Logo, ThemedLogo } from '../components/Logo';
+import { Icon } from '../components/Icon';
+import { StatusDot } from '../components/StatusDot';
 import { useAuth } from '../lib/auth';
-import { getWeek, phases, shortLabel } from '../lib/course';
+import { getWeek, phases } from '../lib/course';
 import { ProgressProvider, useProgress } from '../lib/progress';
+import { weekNumber, weekStatus } from '../lib/status';
+import { AppShell, type NavEntry } from './AppShell';
+
+const nav: NavEntry[] = [
+  { to: '/', label: 'Dashboard', icon: 'home', end: true },
+  { to: '/certificates', label: 'Certificate', icon: 'award' },
+];
 
 /** Signed-in students (and admins previewing). Sends everyone else to the right place. */
 export default function StudentLayout() {
@@ -21,114 +29,98 @@ export default function StudentLayout() {
 }
 
 function Shell() {
-  const { profile, isAdmin, signOut } = useAuth();
+  const { isAdmin } = useAuth();
   const progress = useProgress();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => setMenuOpen(false), [location.pathname]);
+  // Fetch the lesson pages while the student is reading, so opening one is instant.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      import('../pages/WeekPage').catch(() => {});
+      import('../pages/LessonPage').catch(() => {});
+    }, 2000);
+    return () => clearTimeout(t);
+  }, []);
+  const onDashboard = useLocation().pathname === '/'; // it has its own, bigger progress panel
 
   if (progress.loading) return <FullPageMessage text="Loading your course…" />;
   if (progress.error) return <FullPageMessage text={`${progress.error} Check your connection, then try again.`} action={{ label: 'Try again', onClick: progress.retry }} />;
 
-  const navItem = ({ isActive }: { isActive: boolean }) =>
-    `grid grid-cols-[38px_1fr_auto] items-center gap-1.5 rounded-md px-2.5 py-2 text-[15px] leading-tight transition-colors ${
-      isActive ? 'bg-side-active font-semibold text-side-active-fg' : 'text-side-fg hover:bg-side-hover'
-    }`;
+  return (
+    <AppShell
+      homeTo="/"
+      profileTo="/profile"
+      nav={isAdmin ? [{ to: '/admin', label: 'Back to admin', icon: 'back' }, ...nav] : nav}
+      sidebar={<CourseOutline />}
+      sidebarFooter={isAdmin ? (
+        <p className="m-0 px-2 pb-2 pt-1 text-[13px] leading-5 text-muted">You're previewing the course. Every lesson is open.</p>
+      ) : !onDashboard && (
+        <div className="px-2 pb-3 pt-1">
+          <div className="mb-2 flex justify-between text-[13px] leading-5">
+            <span className="text-muted">{progress.completedCount} of {progress.totalCount} days</span>
+            <span className="font-semibold tabular-nums">{progress.percent}%</span>
+          </div>
+          <div className="fle-progress-track !h-1.5">
+            <div className="fle-progress-fill fle-progress-primary" style={{ width: `${progress.percent}%` }} />
+          </div>
+        </div>
+      )}
+    >
+      <Outlet />
+    </AppShell>
+  );
+}
+
+/** Every week, grouped by month. One month is open at a time, starting with the one being viewed or worked on. */
+function CourseOutline() {
+  const progress = useProgress();
+  const { pathname } = useLocation();
+  const viewing = pathname.match(/^\/weeks\/([^/]+)/)?.[1] ?? progress.nextUp?.weekId;
+  const viewingPhase = phases.find((p) => viewing && p.weekIds.includes(viewing))?.name ?? null;
+  const [open, setOpen] = useState(viewingPhase);
+  useEffect(() => setOpen(viewingPhase), [viewingPhase]);
 
   return (
-    <>
-      {/* Mobile top bar */}
-      <header className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 bg-brand px-4 py-3 text-white lg:hidden">
-        <Link to="/" aria-label="FLE TRIBE home"><Logo tone="white" className="h-8" /></Link>
-        <button type="button" aria-expanded={menuOpen} aria-controls="course-nav" onClick={() => setMenuOpen((o) => !o)}
-                className="rounded-md bg-lime px-3 py-1.5 text-sm font-bold text-ink">
-          {menuOpen ? 'Close' : 'Menu'}
-        </button>
-      </header>
-
-      {/* Course navigation: purple sidebar on desktop, full-screen drawer on phones */}
-      <nav id="course-nav" aria-label="Course weeks"
-           className={`no-print fixed inset-x-0 bottom-0 top-[56px] z-20 overflow-y-auto overscroll-contain border-r border-side-line bg-side px-4 pb-10 pt-5 text-side-fg lg:inset-y-0 lg:left-0 lg:right-auto lg:top-0 lg:block lg:w-80 lg:px-5 lg:pt-8 ${menuOpen ? '' : 'hidden'}`}>
-        <span className="absolute left-0 top-0 hidden h-2 w-24 rounded-br-full bg-lime lg:block" aria-hidden="true" />
-        <Link to="/" className="mb-1 hidden lg:block" aria-label="FLE TRIBE home"><ThemedLogo className="h-12" /></Link>
-        <p className="mb-6 hidden font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-side-label lg:block">Frontend Developer Program</p>
-
-        <div className="mb-4 flex items-center justify-between gap-2 rounded-lg bg-side-card px-4 py-3 shadow-sm">
-          <Link to="/profile" className="group min-w-0" title="Edit your profile">
-            <div className="truncate font-semibold group-hover:text-accent">{profile?.full_name}</div>
-            <div className="truncate text-xs text-side-muted">{profile?.email}</div>
-          </Link>
-          <div className="flex shrink-0 flex-col items-end gap-0.5 text-sm font-semibold">
-            <Link to="/profile" className="text-accent hover:underline">Profile</Link>
-            <button type="button" onClick={() => signOut().then(() => navigate('/login'))} className="text-side-muted hover:text-side-fg">
-              Sign out
+    <div className="mt-6">
+      <h2 className="mb-1 px-3 font-sans text-[13px] font-semibold leading-5 text-muted">Course</h2>
+      {phases.map((phase, i) => {
+        const [month, topic] = phase.name.split(' · ');
+        const isOpen = open === phase.name;
+        return (
+          <div key={phase.name}>
+            <button type="button" aria-expanded={isOpen} aria-controls={`phase-${i}`} onClick={() => setOpen(isOpen ? null : phase.name)}
+                    className="flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-1.5 text-left hover:bg-sunk">
+              <span className="min-w-0 flex-1 text-sm leading-5">
+                <span className="font-semibold">{month}</span>
+                {topic && <span className="block text-[13px] text-muted">{topic}</span>}
+              </span>
+              {phase.weekIds.every(progress.weekDone) && <span className="text-sat"><Icon name="check" className="size-4" /><span className="sr-only">Done</span></span>}
+              <Icon name="chevron" className={`size-4 text-muted transition-transform ${isOpen ? 'rotate-90' : ''}`} />
             </button>
-          </div>
-        </div>
-
-        {isAdmin ? (
-          <Link to="/admin" className="mb-6 block rounded-lg bg-primary px-4 py-3 text-sm font-bold text-on-primary hover:bg-accent-hover">
-            ← Back to admin
-            <span className="block text-xs font-medium text-white/80">You're previewing the course. Every lesson is open.</span>
-          </Link>
-        ) : (
-          <div className="mb-6 rounded-lg bg-side-card p-4 shadow-sm">
-            <div className="flex items-baseline justify-between">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-side-label">Your progress</span>
-              <span className="font-display text-lg font-extrabold tabular-nums">{progress.percent}%</span>
-            </div>
-            <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-side-hover">
-              <div className="h-full rounded-full bg-side-active transition-[width] duration-300" style={{ width: `${progress.percent}%` }} />
-            </div>
-            <p className="mt-2 text-xs text-side-muted tabular-nums">{progress.completedCount} of {progress.totalCount} days done</p>
-          </div>
-        )}
-
-        <div className="grid gap-5">
-          {phases.map((phase) => (
-            <div key={phase.name}>
-              <div className="mb-1.5 ml-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-side-label">{phase.name}</div>
+            <ul id={`phase-${i}`} hidden={!isOpen} className="mb-2">
               {phase.weekIds.map((id) => {
                 const week = getWeek(id)!;
-                const label = shortLabel(week);
-                return progress.weekUnlocked(id) ? (
-                  <NavLink key={id} to={`/weeks/${id}`} className={navItem}>
-                    {({ isActive }) => (
-                      <>
-                        <span className={`font-mono text-xs font-semibold ${isActive ? '' : 'text-side-muted'}`}>{label}</span>
-                        <span>{week.title}</span>
-                        <span className={`font-mono text-xs font-bold ${isActive ? '' : 'text-side-done'}`}>{progress.weekDone(id) ? '✓' : ''}</span>
-                      </>
-                    )}
-                  </NavLink>
-                ) : (
-                  <div key={id} title={week.track === 'bonus' ? 'Opens after you finish the main course' : 'Finish the week before to unlock'}
-                       className="grid grid-cols-[38px_1fr_auto] items-center gap-1.5 px-2.5 py-2 text-[15px] leading-tight text-side-muted opacity-60">
-                    <span className="font-mono text-xs font-semibold">{label}</span>
-                    <span>{week.title}</span>
-                    <span aria-label="Locked" className="text-xs">🔒</span>
-                  </div>
+                const label = weekNumber(week);
+                const row = 'flex min-h-11 items-center gap-3 rounded-md px-3 py-1.5 text-sm leading-5';
+                if (!progress.weekUnlocked(id)) {
+                  return (
+                    <li key={id} className={`${row} text-muted`} title={week.track === 'bonus' ? 'Opens after you finish the main course' : 'Finish the week before to unlock'}>
+                      <StatusDot status="locked" label={label} size="size-6" />
+                      {week.title}
+                    </li>
+                  );
+                }
+                return (
+                  <li key={id}>
+                    <NavLink to={`/weeks/${id}`} className={({ isActive }) => `${row} ${isActive ? 'bg-accent-soft font-semibold text-accent' : 'hover:bg-sunk'}`}>
+                      <StatusDot status={weekStatus(progress, id)} label={label} size="size-6" />
+                      {week.title}
+                    </NavLink>
+                  </li>
                 );
               })}
-            </div>
-          ))}
-          <div>
-            <div className="mb-1.5 ml-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-side-label">After the program</div>
-            <NavLink to="/certificates" className={({ isActive }) => navItem({ isActive }).replace('grid-cols-[38px_1fr_auto]', 'grid-cols-[38px_1fr]')}>
-              <span className="font-mono text-xs font-semibold">CERT</span>
-              <span>Certificate of completion</span>
-            </NavLink>
+            </ul>
           </div>
-        </div>
-      </nav>
-
-      <div className="lg:pl-80 print:p-0">
-        <main className="mx-auto min-w-0 max-w-[1100px] px-4 py-6 pb-20 sm:px-6 lg:px-10 lg:py-8 print:max-w-none print:p-0">
-          <Outlet />
-        </main>
-      </div>
-    </>
+        );
+      })}
+    </div>
   );
 }
