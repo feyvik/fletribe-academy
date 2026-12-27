@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './fonts.css';
 /* FLE Tribe brand kit: loaded straight from fle-tribe-brand-kit/, the single source for brand tokens and components. */
 @import '../fle-tribe-brand-kit/styles/fle-tokens.css';
 @import '../fle-tribe-brand-kit/styles/fle-components.css';

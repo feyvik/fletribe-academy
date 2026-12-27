@@ -103,7 +103,7 @@ function YouTubeVideo({ id, title }: { id: string; title: string }) {
       ) : (
         <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 grid place-items-center"
                 aria-label={`Play video: ${title}`}>
-          <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async"
+          <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" fetchPriority="high" decoding="async"
                width={480} height={360} className="absolute inset-0 h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100" />
           <span className="relative grid size-16 place-items-center rounded-full bg-brand text-white transition-transform group-hover:scale-110 sm:size-20"
                 aria-hidden="true">

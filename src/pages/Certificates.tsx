@@ -46,11 +46,9 @@ export default function Certificates() {
       <section>
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-bold">What it looks like</h2>
-          <Link to="/verify/sample" className="text-sm font-semibold text-accent hover:underline">Open full size</Link>
+          <Link to="/verify/sample" className="text-sm font-semibold text-accent hover:underline">Open the sample full size</Link>
         </div>
-        <Link to="/verify/sample" className="block" aria-label="Open the sample certificate">
-          <CertificateCard certificate={SAMPLE_CERTIFICATE} sample />
-        </Link>
+        <CertificateCard certificate={SAMPLE_CERTIFICATE} sample />
       </section>
         <div className="grid content-start gap-8">
         <section>

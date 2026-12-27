@@ -154,7 +154,7 @@ export default function CertificatesAdmin() {
       ) : (
         <div className="panel relative overflow-x-auto">
           <table className="data-table min-w-[820px]">
-            <thead><tr><th>Number</th><th>Name</th><th>Date</th><th>Email</th><th /></tr></thead>
+            <thead><tr><th>Number</th><th>Name</th><th>Date</th><th>Email</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {certs.map((c) => (
                 <tr key={c.number}>

@@ -84,6 +84,8 @@ export function SubmissionReview({
   onReviewed: (s: Submission) => void;
 }) {
   const info = lessonInfo(submission.lesson_key);
+  // Directly under the page title on Submissions; under its own section heading on a student's page.
+  const Heading = student ? 'h2' : 'h3';
   const [feedback, setFeedback] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -114,7 +116,7 @@ export function SubmissionReview({
     <article className="panel overflow-hidden">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
         <div>
-          <h3 className="text-lg font-bold">{info.title}</h3>
+          <Heading className="text-lg font-bold">{info.title}</Heading>
           <p className="m-0 text-sm text-muted">
             {student && <><Link to={`/admin/students/${student.id}`} className="font-semibold text-accent hover:underline">{student.name}</Link>, </>}
             {info.label}

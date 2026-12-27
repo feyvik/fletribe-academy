@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { Icon, type IconName } from '../components/Icon';
 import { ThemedLogo } from '../components/Logo';
 import { useAuth } from '../lib/auth';
@@ -33,7 +33,40 @@ export function AppShell({ homeTo, badge, nav, profileTo, sidebar, sidebarFooter
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  useEffect(() => setMenuOpen(false), [pathname]);
+  const navigationType = useNavigationType();
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const main = useRef<HTMLElement>(null);
+  const shownPath = useRef(pathname);
+
+  // Opening a page: start at its top and move keyboard and screen-reader focus to it, as a normal page load would.
+  // Back and Forward keep the browser's own scroll position.
+  useEffect(() => {
+    setMenuOpen(false);
+    if (shownPath.current === pathname) return;
+    shownPath.current = pathname;
+    main.current?.focus({ preventScroll: true });
+    if (navigationType !== 'POP') window.scrollTo(0, 0);
+  }, [pathname, navigationType]);
+
+  // The phone menu covers the page: Escape closes it, the page behind doesn't scroll, and it closes if the sidebar takes over.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuButton.current?.focus();
+    };
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const onWide = () => setMenuOpen(false);
+    document.addEventListener('keydown', onKey);
+    wide.addEventListener('change', onWide);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      wide.removeEventListener('change', onWide);
+      document.body.style.overflow = '';
+    };
+  }, [menuOpen]);
 
   const name = profile?.full_name ?? '';
   const initials = name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
@@ -55,17 +88,20 @@ export function AppShell({ homeTo, badge, nav, profileTo, sidebar, sidebarFooter
 
   return (
     <>
+      <a href="#content" className="no-print fixed left-3 top-3 z-40 -translate-y-20 rounded-md bg-primary px-4 py-2.5 font-semibold text-on-primary focus:translate-y-0">
+        Skip to content
+      </a>
       <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-surface px-4 sm:px-6 lg:hidden">
         {logo}
-        <button type="button" aria-expanded={menuOpen} aria-controls="app-nav" onClick={() => setMenuOpen((o) => !o)}
+        <button ref={menuButton} type="button" aria-expanded={menuOpen} aria-controls="app-nav" onClick={() => setMenuOpen((o) => !o)}
                 className="-mr-2 inline-flex h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold hover:bg-sunk">
           <Icon name={menuOpen ? 'close' : 'menu'} />
           {menuOpen ? 'Close' : 'Menu'}
         </button>
       </header>
 
-      <div id="app-nav"
-           className={`no-print fixed inset-x-0 bottom-0 top-16 z-20 flex-col border-line bg-surface lg:inset-y-0 lg:right-auto lg:flex lg:w-68 lg:border-r ${menuOpen ? 'flex' : 'hidden'}`}>
+      <aside id="app-nav" aria-label="Sidebar"
+             className={`no-print fixed inset-x-0 bottom-0 top-16 z-20 flex-col border-line bg-surface lg:inset-y-0 lg:right-auto lg:flex lg:w-68 lg:border-r ${menuOpen ? 'flex' : 'hidden'}`}>
         <div className="hidden px-6 pb-5 pt-7 lg:block">{logo}</div>
         <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-6 pt-4 lg:pt-0">
           <ul className="grid gap-0.5">
@@ -95,10 +131,10 @@ export function AppShell({ homeTo, badge, nav, profileTo, sidebar, sidebarFooter
             </button>
           </div>
         </div>
-      </div>
+      </aside>
 
-      <div className="lg:pl-68 print:p-0">
-        <main className="mx-auto min-w-0 max-w-[1160px] px-4 pb-20 pt-8 sm:px-6 lg:px-10 lg:pt-12 print:max-w-none print:p-0">
+      <div className="lg:pl-68 print:p-0" inert={menuOpen}>
+        <main id="content" ref={main} tabIndex={-1} className="mx-auto outline-none min-w-0 max-w-[1160px] px-4 pb-20 pt-8 sm:px-6 lg:px-10 lg:pt-12 print:max-w-none print:p-0">
           {children}
         </main>
       </div>

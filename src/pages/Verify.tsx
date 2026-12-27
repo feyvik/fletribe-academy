@@ -6,6 +6,7 @@ import { ThemedLogo } from '../components/Logo';
 import { SAMPLE_CERTIFICATE } from '../data/certificates';
 import type { Certificate } from '../data/models';
 import { useAuth } from '../lib/auth';
+import { usePageMeta } from '../lib/pageMeta';
 import { supabase } from '../lib/supabase';
 
 /** Public page at /verify/:number. Shows a certificate so anyone can confirm it, and lets the owner save it as PDF. */
@@ -24,7 +25,6 @@ export default function Verify() {
     if (isSample) {
       setCertificate(SAMPLE_CERTIFICATE);
       setState('found');
-      document.title = 'Sample certificate · FLE TRIBE';
       return;
     }
     setState('loading');
@@ -34,9 +34,18 @@ export default function Verify() {
       if (!c) return setState('missing');
       setCertificate(c);
       setState('found');
-      document.title = `${c.full_name} · Certificate · FLE TRIBE`;
     });
   }, [number, isSample]);
+
+  const holder = !isSample && certificate?.full_name;
+  usePageMeta({
+    title: state === 'missing' ? 'Certificate not found · FLE TRIBE' : holder ? `${holder} · Certificate · FLE TRIBE` : isSample ? 'Sample certificate · FLE TRIBE' : 'Certificate check · FLE TRIBE',
+    description: holder
+      ? `Confirm that FLE TRIBE issued certificate ${certificate.number} to ${holder}.`
+      : 'Check that a FLE TRIBE certificate of completion is genuine, using its certificate number.',
+    canonical: `/verify/${encodeURIComponent(number)}`,
+    noindex: state === 'missing',
+  });
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-8 print:max-w-none print:p-0">
@@ -50,7 +59,9 @@ export default function Verify() {
         </div>
       </header>
 
-      {state === 'loading' && <p className="text-muted">Checking certificate…</p>}
+      <main>
+
+      {state === 'loading' && <p role="status" className="text-muted">Checking certificate…</p>}
       {state === 'error' && <p className="font-semibold text-fri">Couldn't check this certificate right now. Refresh the page to try again.</p>}
       {state === 'missing' && (
         <div className="grid max-w-xl gap-3">
@@ -63,6 +74,7 @@ export default function Verify() {
       )}
       {state === 'found' && certificate && (
         <>
+          <h1 className="sr-only">{isSample ? 'Sample certificate of completion' : `Certificate of completion for ${certificate.full_name}`}</h1>
           <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4">
             {isSample ? (
               <p className="m-0 font-semibold">Sample design. Real certificates show the student's name and number.</p>
@@ -78,7 +90,7 @@ export default function Verify() {
           </div>
           {/* On phones the certificate keeps a readable size and scrolls sideways, instead of shrinking its text to ~5px. */}
           <p className="no-print mb-2 text-sm text-muted sm:hidden">Swipe sideways to see the whole certificate.</p>
-          <div className="max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-2">
+          <div role="region" aria-label="Certificate" tabIndex={0} className="max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-2">
             <div className="max-sm:w-[680px]">
               <CertificateCard certificate={certificate} sample={isSample} />
             </div>
@@ -89,6 +101,7 @@ export default function Verify() {
           </p>
         </>
       )}
+      </main>
     </div>
   );
 }

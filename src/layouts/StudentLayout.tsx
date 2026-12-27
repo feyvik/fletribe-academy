@@ -31,6 +31,14 @@ export default function StudentLayout() {
 function Shell() {
   const { isAdmin } = useAuth();
   const progress = useProgress();
+  // Fetch the lesson pages while the student is reading, so opening one is instant.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      import('../pages/WeekPage').catch(() => {});
+      import('../pages/LessonPage').catch(() => {});
+    }, 2000);
+    return () => clearTimeout(t);
+  }, []);
   const onDashboard = useLocation().pathname === '/'; // it has its own, bigger progress panel
 
   if (progress.loading) return <FullPageMessage text="Loading your course…" />;

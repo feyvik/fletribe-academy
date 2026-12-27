@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { ThemedLogo } from "../components/Logo";
 import { useAuth } from "../lib/auth";
+import { usePageMeta } from "../lib/pageMeta";
 import { errorText, supabaseConfigured } from "../lib/supabase";
 
 export default function Login() {
@@ -15,6 +16,13 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  usePageMeta({
+    title: "Sign in · FLE TRIBE Frontend Developer Program",
+    description:
+      "Sign in to FLE TRIBE's 5-month Frontend Developer Program: HTML, CSS, Bootstrap, JavaScript and React, from your first page to a live app.",
+    canonical: "/login",
+  });
 
   if (!loading && profile)
     return <Navigate to={profile.role === "admin" ? "/admin" : "/"} replace />;
@@ -126,15 +134,19 @@ export default function Login() {
           <p className="m-0 max-w-[18ch] shrink-0 font-display text-4xl font-extrabold leading-[1.1] tracking-tight xl:text-5xl">
             From "what is a browser?" to shipping a React app.
           </p>
-          <img
-            src="/brand/login-photo.jpg"
-            width={560}
-            height={560}
-            fetchPriority="high"
-            decoding="async"
-            alt="FLE TRIBE students learning together on laptops. Forge, Learn, Evolve."
-            className="min-h-0 w-full flex-1 object-contain object-left-bottom"
-          />
+          {/* This panel is hidden on small screens, so they get an empty image instead of downloading the photo. */}
+          <picture className="contents">
+            <source media="(max-width: 1023px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+            <img
+              src="/brand/login-photo.webp"
+              width={560}
+              height={560}
+              fetchPriority="high"
+              decoding="async"
+              alt="FLE TRIBE students learning together on laptops. Forge, Learn, Evolve."
+              className="min-h-0 w-full flex-1 object-contain object-left-bottom"
+            />
+          </picture>
         </div>
       </aside>
     </div>

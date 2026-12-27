@@ -3,7 +3,7 @@ export function FullPageMessage({ text, action }: { text: string; action?: { lab
   return (
     <div className="grid min-h-screen place-items-center px-4 text-center text-muted">
       <div className="grid justify-items-center gap-4">
-        <p className="m-0">{text}</p>
+        <p role="status" className="m-0">{text}</p>
         {action && <button type="button" onClick={action.onClick} className="fle-btn fle-btn-primary fle-btn-md">{action.label}</button>}
       </div>
     </div>

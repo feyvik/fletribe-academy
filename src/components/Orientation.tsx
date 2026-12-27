@@ -24,7 +24,7 @@ export function Orientation() {
   return (
     <div className="mt-12 grid gap-6">
       <h2 className="text-2xl font-extrabold">Career paths at a glance</h2>
-      <div className="panel relative overflow-x-auto">
+      <div className="panel relative overflow-x-auto" role="region" aria-label="Career paths table" tabIndex={0}>
         <table className="data-table min-w-[640px]">
           <thead>
             <tr>
