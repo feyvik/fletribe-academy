@@ -41,12 +41,14 @@ export default function Profile() {
   const unchanged = name.trim().replace(/\s+/g, ' ') === profile.full_name;
   return (
     <>
-      <PageHeader eyebrow="Your account" title={profile.full_name}>{profile.email}</PageHeader>
+      <PageHeader title="Your profile" />
 
-      <div className="grid max-w-3xl gap-6">
-        <section className="rounded-lg border border-line bg-surface p-6">
-          <h2 className="mb-1 text-lg font-bold">Your details</h2>
-          <p className="mb-5 text-sm text-muted">Your name is printed on your certificate, so use your full name as you want it to appear.</p>
+      <div className="divide-y divide-line border-y border-line">
+        <section className="grid gap-x-10 gap-y-5 py-8 md:grid-cols-[260px_minmax(0,28rem)]">
+          <div>
+            <h2 className="mb-1 text-lg font-bold">Your details</h2>
+            <p className="m-0 text-sm text-muted">Your name is printed on your certificate, so use your full name as you want it to appear.</p>
+          </div>
           <form className="grid gap-5" onSubmit={save} noValidate>
             <div className="grid gap-1.5">
               <label htmlFor="full-name" className="text-sm font-semibold">Full name</label>
@@ -76,21 +78,23 @@ export default function Profile() {
           </form>
         </section>
 
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-surface p-6">
+        <section className="grid gap-x-10 gap-y-5 py-8 md:grid-cols-[260px_minmax(0,28rem)]">
           <div>
             <h2 className="mb-1 text-lg font-bold">Password</h2>
             <p className="m-0 text-sm text-muted">Change the password you use to sign in.</p>
           </div>
-          <Link to="/change-password" className="fle-btn fle-btn-secondary fle-btn-md">Change password</Link>
+          <Link to="/change-password" className="fle-btn fle-btn-secondary fle-btn-md self-center justify-self-start">Change password</Link>
         </section>
 
         {!isAdmin && (
-          <section className="rounded-lg border border-line bg-surface p-6">
-            <h2 className="mb-3 text-lg font-bold">Progress</h2>
+          <section className="grid gap-x-10 gap-y-5 py-8 md:grid-cols-[260px_minmax(0,28rem)]">
+            <h2 className="text-lg font-bold">Progress</h2>
+            <div>
             <div className="fle-progress-track">
               <div className="fle-progress-fill fle-progress-primary" style={{ width: `${progress.percent}%` }} />
             </div>
-            <p className="mt-2 font-mono text-sm font-semibold tabular-nums">{progress.completedCount} of {progress.totalCount} days done</p>
+            <p className="mb-0 mt-2 text-sm text-muted">{progress.completedCount} of {progress.totalCount} days done</p>
+            </div>
           </section>
         )}
       </div>

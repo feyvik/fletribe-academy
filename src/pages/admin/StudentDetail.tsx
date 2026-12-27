@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Certificate, Profile, Submission } from '../../data/models';
 import { allDays, formatDateTime, isBonus, lessonInfo, lessonKey, mainDays } from '../../lib/course';
 import { adminUsers, errorText, supabase } from '../../lib/supabase';
+import { Icon } from '../../components/Icon';
 import { SubmissionReview } from './shared';
 
 /** One student: progress, all their answers with feedback, and removal. */
@@ -50,14 +51,14 @@ export default function StudentDetail() {
   const button = 'fle-btn fle-btn-secondary fle-btn-sm';
   return (
     <>
-      <Link to="/admin/students" className="text-sm text-muted hover:text-fg">← All students</Link>
+      <Link to="/admin/students" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg"><Icon name="back" className="size-4" /> All students</Link>
       {error && <p className="mt-4 rounded-md bg-fri-soft px-3 py-2 font-semibold text-fri" role="alert">{error}</p>}
       {student && (
         <>
-          <header className="mb-6 mt-3 flex flex-wrap items-start justify-between gap-4">
+          <header className="mb-8 mt-4 flex flex-wrap items-end justify-between gap-5">
             <div>
-              <h1 className="text-3xl font-extrabold tracking-tight">{student.full_name}</h1>
-              <p className="mt-1 text-muted">{student.email} · added {formatDateTime(student.created_at)}</p>
+              <h1 className="text-[1.75rem] font-extrabold tracking-tight sm:text-4xl">{student.full_name}</h1>
+              <p className="mt-1 text-muted">{student.email}, added {formatDateTime(student.created_at)}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Link to={`/admin/certificates?student=${student.id}`} className={button}>Issue certificate</Link>
@@ -70,7 +71,7 @@ export default function StudentDetail() {
           </header>
 
           {confirmRemove && (
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border-2 border-fri bg-fri-soft p-4" role="alert">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-fri-soft p-5" role="alert">
               <p className="m-0 font-semibold">Delete {student.full_name}? Their account and all their answers are removed. This can't be undone.</p>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setConfirmRemove(false)} className="rounded-md px-4 py-2 text-sm font-semibold">Keep</button>
@@ -80,17 +81,17 @@ export default function StudentDetail() {
           )}
 
 
-          <section className="mb-8 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-lg border border-line bg-surface p-4">
+          <section className="mb-10 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3">
+            <div className="bg-surface p-5">
               <div className="eyebrow">Progress</div>
               <p className="mt-1 text-2xl font-extrabold tabular-nums">{subs.filter((s) => !isBonus(s.lesson_key.split('-')[0])).length} <span className="text-base font-semibold text-muted">/ {mainDays.length} days</span></p>
             </div>
-            <div className="rounded-lg border border-line bg-surface p-4">
+            <div className="bg-surface p-5">
               <div className="eyebrow">Working on</div>
               <p className="mt-1 font-semibold">{current?.label ?? 'Course complete'}</p>
               <p className="m-0 text-sm text-muted">{current?.title}</p>
             </div>
-            <div className="rounded-lg border border-line bg-surface p-4">
+            <div className="bg-surface p-5">
               <div className="eyebrow">Account</div>
               <p className="mt-1 font-semibold">{student.must_change_password ? "Hasn't signed in yet" : 'Active'}</p>
             </div>

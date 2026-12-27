@@ -41,17 +41,17 @@ export function CredentialsCard({ details, heading, onClose }: { details: SignIn
     <>
       <pre className="mt-3 overflow-x-auto whitespace-pre-wrap rounded-md bg-surface p-4 font-mono text-sm">{details.message}</pre>
       <button type="button" onClick={copy} className="mt-3 fle-btn fle-btn-primary fle-btn-sm">
-        {copied ? 'Copied ✓' : 'Copy message'}
+        {copied ? 'Copied' : 'Copy message'}
       </button>
     </>
   );
   return (
-    <section className="rounded-lg border-2 border-brand bg-accent-soft p-5" role="status">
+    <section className="rounded-lg bg-accent-soft p-5 sm:p-6" role="status">
       <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-lg font-bold">{heading}</h3>
           {details.emailed ? (
-            <p className="m-0 text-sm font-semibold">✓ Their sign-in details have been emailed to them.</p>
+            <p className="m-0 text-sm font-semibold">Their sign-in details have been emailed to them.</p>
           ) : (
             <p className="m-0 text-sm">
               {details.emailProblem && <b>The email wasn’t sent. {details.emailProblem} </b>}
@@ -111,16 +111,18 @@ export function SubmissionReview({
   }
 
   return (
-    <article className="rounded-lg border border-line bg-surface p-5">
-      <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
+    <article className="panel overflow-hidden">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
         <div>
-          <div className="eyebrow">{info.label}</div>
           <h3 className="text-lg font-bold">{info.title}</h3>
-          {student && <Link to={`/admin/students/${student.id}`} className="text-sm font-semibold text-accent hover:underline">{student.name}</Link>}
+          <p className="m-0 text-sm text-muted">
+            {student && <><Link to={`/admin/students/${student.id}`} className="font-semibold text-accent hover:underline">{student.name}</Link>, </>}
+            {info.label}
+          </p>
         </div>
-        <div className="text-right text-xs text-muted">
+        <div className="flex flex-wrap items-center gap-3 text-[13px] text-muted">
           Submitted {formatDateTime(submission.submitted_at)}
-          <div className="mt-1">
+          <div>
             <span className={`fle-tag ${submission.reviewed_at ? 'fle-tag-lime' : 'fle-tag-coral'}`}>
               {submission.reviewed_at ? 'Reviewed' : 'Needs review'}
             </span>
@@ -128,7 +130,8 @@ export function SubmissionReview({
         </div>
       </header>
 
-      <dl className="grid gap-3">
+      <div className="grid xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <dl className="grid content-start gap-5 px-5 py-5 sm:px-6">
         {submission.link && (
           <div>
             <dt className="eyebrow mb-1">Link to their work</dt>
@@ -150,14 +153,14 @@ export function SubmissionReview({
       </dl>
 
       {submission.feedback ? (
-        <div className="mt-4 rounded-md bg-sat-soft p-4">
+        <div className="border-line bg-bg px-5 py-5 max-xl:border-t sm:px-6 xl:border-l">
           <div className="eyebrow mb-1 !text-sat">Your feedback</div>
           <p className="m-0 whitespace-pre-wrap">{submission.feedback}</p>
         </div>
       ) : (
-        <form className="mt-4 grid gap-2" onSubmit={save}>
+        <form className="grid content-start gap-2 border-line bg-bg px-5 py-5 max-xl:border-t sm:px-6 xl:border-l" onSubmit={save}>
           <label htmlFor={`fb-${submission.id}`} className="text-sm font-semibold">Feedback for the student</label>
-          <textarea id={`fb-${submission.id}`} rows={3} placeholder="What's good, and one thing to improve." value={feedback}
+          <textarea id={`fb-${submission.id}`} rows={5} placeholder="What's good, and one thing to improve." value={feedback}
                     onChange={(e) => setFeedback(e.target.value)} className="fle-input fle-input-multi" />
           {error && <p className="text-sm font-semibold text-fri" role="alert">{error}</p>}
           <div className="flex flex-wrap items-center gap-3">
@@ -168,10 +171,11 @@ export function SubmissionReview({
           </div>
         </form>
       )}
+      </div>
 
       {certificate && (
-        <p className="mt-4 rounded-md bg-accent-soft p-4 text-sm font-semibold" role="status">
-          🎓 That completes the course. Certificate <span className="font-mono">{certificate.number}</span> has been issued
+        <p className="m-0 bg-accent-soft px-5 py-4 text-sm sm:px-6 font-semibold" role="status">
+          That completes the course. Certificate <span className="font-mono">{certificate.number}</span> has been issued
           {certificate.emailed
             ? ' and emailed to the student.'
             : `, but the email wasn’t sent. ${certificate.emailProblem ?? ''} You can send it from Admin → Certificates.`}

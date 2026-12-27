@@ -31,6 +31,8 @@ export default function CertificatesAdmin() {
   const [certs, setCerts] = useState<IssuedRow[]>([]);
   const [studentId, setStudentId] = useState(params.get('student') ?? '');
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  /** The by-hand form. Open from the start when arriving from a student's page. */
+  const [issuing, setIssuing] = useState(params.has('student'));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [confirmRevoke, setConfirmRevoke] = useState<string | null>(null);
@@ -100,12 +102,20 @@ export default function CertificatesAdmin() {
   const field = 'fle-input';
   return (
     <>
-      <PageHeader eyebrow="Admin" title="Certificates">
+      <PageHeader title="Certificates" actions={!issuing && (
+        <button type="button" onClick={() => setIssuing(true)} className="fle-btn fle-btn-secondary fle-btn-md">
+          Issue one by hand{eligibleCount > 0 && ` (${eligibleCount} ready)`}
+        </button>
+      )}>
         When you give feedback on a student's last main-course day, their certificate is issued and emailed to them automatically. It also appears on their certificate page.
       </PageHeader>
 
-      <section className="mb-8 rounded-lg border border-line bg-surface p-5">
-        <h2 className="mb-4 text-lg font-bold">Issue one by hand</h2>
+      {issuing && (
+      <section className="panel mb-8 p-5 sm:p-6">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold">Issue one by hand</h2>
+          <button type="button" onClick={() => { setIssuing(false); setError(''); }} className="fle-btn fle-btn-ghost fle-btn-sm">Close</button>
+        </div>
         <form className="grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end" onSubmit={issue}>
           <div className="grid gap-1.5">
             <label htmlFor="cert-student" className="text-sm font-semibold">Student</label>
@@ -133,27 +143,28 @@ export default function CertificatesAdmin() {
         {selected && !eligible(selected) && (
           <p className="mt-1 text-sm font-semibold text-fri">{selected.full_name} can't receive a certificate yet.</p>
         )}
-        {error && <p className="mt-3 text-sm font-semibold text-fri" role="alert">{error}</p>}
-        {notice && <p className="mt-3 text-sm font-semibold text-sat" role="status">{notice}</p>}
       </section>
+      )}
+      {error && <p className="mb-6 rounded-md bg-fri-soft px-3 py-2 text-sm font-semibold text-fri" role="alert">{error}</p>}
+      {notice && <p className="mb-6 rounded-md bg-sat-soft px-3 py-2 text-sm font-semibold text-sat" role="status">{notice}</p>}
 
       <h2 className="mb-3 text-lg font-bold">Issued <span className="text-muted">({certs.length})</span></h2>
       {certs.length === 0 ? (
         <p className="rounded-lg border border-dashed border-line p-8 text-center text-muted">No certificates issued yet.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="w-full min-w-[820px] border-collapse text-[15px]">
-            <thead><tr className="eyebrow text-left"><th className="px-4 py-3">Number</th><th className="px-4 py-3">Name</th><th className="px-4 py-3">Date</th><th className="px-4 py-3">Email</th><th className="px-4 py-3" /></tr></thead>
+        <div className="panel relative overflow-x-auto">
+          <table className="data-table min-w-[820px]">
+            <thead><tr><th>Number</th><th>Name</th><th>Date</th><th>Email</th><th /></tr></thead>
             <tbody>
               {certs.map((c) => (
-                <tr key={c.number} className="border-t border-line">
-                  <td className="px-4 py-3 font-mono font-semibold">{c.number}</td>
-                  <td className="px-4 py-3">
+                <tr key={c.number}>
+                  <td className="font-mono font-semibold">{c.number}</td>
+                  <td>
                     {c.full_name}
                     {c.program && <div className="text-sm text-muted">{c.program}</div>}
                   </td>
-                  <td className="px-4 py-3">{certificateDate(c.issued_on)}</td>
-                  <td className="px-4 py-3 text-sm">
+                  <td>{certificateDate(c.issued_on)}</td>
+                  <td className="text-sm">
                     {emailOf(c) ? (
                       <>
                         <span className={`mr-2 font-semibold ${c.emailed_at ? 'text-sat' : 'text-fri'}`}>{c.emailed_at ? 'Sent' : 'Not sent'}</span>
@@ -166,7 +177,7 @@ export default function CertificatesAdmin() {
                       <span className="text-muted" title="No email on record, so it can’t be emailed">N/A</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right text-sm font-semibold">
+                  <td className="text-right text-sm font-semibold">
                     <Link to={`/verify/${c.number}`} className="text-accent hover:underline">View</Link>
                     {confirmRevoke === c.number ? (
                       <>

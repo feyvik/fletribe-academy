@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { CertificateCard } from '../components/CertificateCard';
+import { Icon } from '../components/Icon';
 import { ThemedLogo } from '../components/Logo';
 import { SAMPLE_CERTIFICATE } from '../data/certificates';
 import type { Certificate } from '../data/models';
@@ -44,7 +45,7 @@ export default function Verify() {
         <div className="flex items-center gap-4">
           <span className="hidden font-display text-sm font-semibold text-muted sm:inline">Certificate verification</span>
           {profile && (
-            <button type="button" onClick={goBack} className="fle-btn fle-btn-secondary fle-btn-sm">← Back</button>
+            <button type="button" onClick={goBack} className="fle-btn fle-btn-secondary fle-btn-sm">Back</button>
           )}
         </div>
       </header>
@@ -67,7 +68,7 @@ export default function Verify() {
               <p className="m-0 font-semibold">Sample design. Real certificates show the student's name and number.</p>
             ) : (
               <p className="m-0 flex items-center gap-2 font-semibold">
-                <span className="inline-grid size-6 place-items-center rounded-full bg-lime text-sm text-ink" aria-hidden="true">✓</span>
+                <span className="inline-grid size-6 place-items-center rounded-full bg-lime text-ink"><Icon name="check" className="size-4" /></span>
                 Verified: FLE TRIBE issued this certificate to {certificate.full_name}.
               </p>
             )}

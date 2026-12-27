@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { LessonMedia } from '../data/models';
+import { Icon } from './Icon';
 import { youtubeId } from '../lib/course';
 import { MEDIA_BUCKET, supabase } from '../lib/supabase';
 
@@ -26,10 +27,10 @@ export function MediaPlayer({ media }: { media?: LessonMedia }) {
 
   if (!media) {
     return (
-      <div className="grid aspect-video max-h-72 w-full place-items-center rounded-lg border border-dashed border-line bg-sunk text-center">
-        <div>
-          <div className="eyebrow">Lesson media</div>
-          <p className="mt-1 text-muted">Video coming soon</p>
+      <div className="grid aspect-video max-h-72 w-full place-items-center rounded-lg bg-sunk text-center">
+        <div className="grid justify-items-center gap-2 text-muted">
+          <Icon name="media" className="size-8" />
+          <p className="m-0">Video coming soon</p>
         </div>
       </div>
     );
@@ -71,7 +72,7 @@ export function MediaPlayer({ media }: { media?: LessonMedia }) {
         <figcaption className="font-semibold">{media.title || 'Lesson PDF'}</figcaption>
         <div className="flex gap-2 text-sm font-semibold">
           <a href={fileUrl} target="_blank" rel="noopener" className="fle-btn fle-btn-secondary fle-btn-sm">
-            Open in new tab ↗
+            Open in new tab <Icon name="external" className="size-4" />
           </a>
           <a href={`${fileUrl}&download=`} className="fle-btn fle-btn-primary fle-btn-sm">Download</a>
         </div>
@@ -104,7 +105,7 @@ function YouTubeVideo({ id, title }: { id: string; title: string }) {
                 aria-label={`Play video: ${title}`}>
           <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async"
                width={480} height={360} className="absolute inset-0 h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100" />
-          <span className="relative grid size-16 place-items-center rounded-full bg-brand text-white shadow-lg ring-4 ring-white/30 transition-transform group-hover:scale-110 sm:size-20"
+          <span className="relative grid size-16 place-items-center rounded-full bg-brand text-white transition-transform group-hover:scale-110 sm:size-20"
                 aria-hidden="true">
             <svg viewBox="0 0 24 24" className="ml-1 size-8 fill-current sm:size-10"><path d="M8 5v14l11-7z" /></svg>
           </span>

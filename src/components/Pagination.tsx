@@ -15,13 +15,13 @@ export function Pagination({ page, pageCount, setPage, from, to, total, label }:
   const button = 'fle-btn fle-btn-secondary fle-btn-sm min-w-9';
   const current = 'fle-btn fle-btn-primary fle-btn-sm min-w-9';
   return (
-    <nav aria-label={`${label} pages`} className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+    <nav aria-label={`${label} pages`} className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
       <p className="m-0 text-muted">
         Showing <b className="text-fg">{from}–{to}</b> of <b className="text-fg">{total}</b>
       </p>
       <div className="flex flex-wrap items-center gap-1.5">
         <button type="button" onClick={() => setPage(page - 1)} disabled={page === 1} className={button}>
-          ← Previous
+          Previous
         </button>
         {pageList(page, pageCount).map((p, i) =>
           p === '…' ? (
@@ -35,7 +35,7 @@ export function Pagination({ page, pageCount, setPage, from, to, total, label }:
           ),
         )}
         <button type="button" onClick={() => setPage(page + 1)} disabled={page === pageCount} className={button}>
-          Next →
+          Next
         </button>
       </div>
     </nav>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { LessonMedia } from '../../data/models';
-import { getWeek, shortLabel, weekHeading, weekOrder } from '../../lib/course';
+import { DAY_NAMES, getWeek, shortLabel, weekHeading, weekOrder } from '../../lib/course';
 import { MEDIA_BUCKET, errorText, supabase } from '../../lib/supabase';
 import { PageHeader } from '../../components/PageHeader';
 
@@ -38,34 +38,45 @@ export default function Content() {
 
   return (
     <>
-      <PageHeader eyebrow="Admin" title="Lesson media">
+      <PageHeader title="Lesson media">
         Each lesson shows one YouTube video, uploaded video or PDF. Fridays can carry the assignment brief.
       </PageHeader>
 
-      <div className="mb-6 flex flex-wrap gap-1.5" role="tablist" aria-label="Weeks">
-        {weekOrder.map((id) => {
-          const w = getWeek(id)!;
-          return (
-            <button key={id} type="button" role="tab" aria-selected={weekId === id} onClick={() => setWeekId(id)}
-                    className={`rounded-md px-3 py-1.5 font-mono text-xs font-semibold ${weekId === id ? 'bg-brand text-white' : 'border border-line bg-surface hover:border-fg'}`}>
-              {shortLabel(w)} <span className="ml-1 opacity-70">{count(id)}/5</span>
-            </button>
-          );
-        })}
-      </div>
-
       {error && <p className="mb-4 font-semibold text-fri">{error}</p>}
 
-      <section className="overflow-hidden rounded-lg border border-line bg-surface">
-        <h2 className="border-b border-line px-4 py-3 text-lg font-bold">{weekHeading(week)}</h2>
+      <div className="grid gap-6 xl:grid-cols-[260px_minmax(0,1fr)] xl:gap-8">
+        <div className="xl:hidden">
+          <label htmlFor="media-week" className="mb-1.5 block text-sm font-semibold">Week</label>
+          <select id="media-week" value={weekId} onChange={(e) => setWeekId(e.target.value)} className="fle-input w-full">
+            {weekOrder.map((id) => <option key={id} value={id}>{weekHeading(getWeek(id)!)} ({count(id)} of 5)</option>)}
+          </select>
+        </div>
+        <nav aria-label="Weeks" className="hidden xl:block">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
+            {weekOrder.map((id) => (
+              <li key={id}>
+                <button type="button" aria-current={weekId === id ? 'true' : undefined} onClick={() => setWeekId(id)}
+                        className={`flex min-h-10 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm leading-5 ${weekId === id ? 'bg-accent-soft font-semibold text-accent' : 'hover:bg-sunk'}`}>
+                  <span className="w-7 shrink-0 font-semibold tabular-nums">{shortLabel(getWeek(id)!)}</span>
+                  <span className="min-w-0 flex-1 truncate">{getWeek(id)!.title}</span>
+                  <span className="shrink-0 text-[13px] tabular-nums text-muted">{count(id)}/5</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+      <section className="panel self-start overflow-hidden">
+        <h2 className="border-b border-line px-5 py-4 text-lg font-bold">{weekHeading(week)}</h2>
         <div className="divide-y divide-line">
           {week.lessons.map((l) => (
-            <MediaRow key={l.id} lessonKey={l.id} day={l.day.toUpperCase()} title={l.title} media={media[l.id]} onChange={(m) => update(l.id, m)} />
+            <MediaRow key={l.id} lessonKey={l.id} day={DAY_NAMES[l.day].slice(0, 3)} title={l.title} media={media[l.id]} onChange={(m) => update(l.id, m)} />
           ))}
-          <MediaRow key={week.assignment.id} lessonKey={week.assignment.id} day="FRI" title={`Assignment: ${week.assignment.title}`}
+          <MediaRow key={week.assignment.id} lessonKey={week.assignment.id} day="Fri" title={`Assignment: ${week.assignment.title}`}
                     media={media[week.assignment.id]} onChange={(m) => update(week.assignment.id, m)} />
         </div>
       </section>
+      </div>
     </>
   );
 }
@@ -143,18 +154,18 @@ function MediaRow({ lessonKey, day, title, media, onChange }: {
 
   const tab = (active: boolean) => `rounded-md px-3 py-1.5 ${active ? 'bg-surface shadow-sm' : 'text-muted'}`;
   return (
-    <div className="grid gap-3 p-4 sm:grid-cols-[88px_minmax(0,1fr)]">
-      <span className={`font-mono text-[13px] font-semibold tracking-wider ${day === 'FRI' ? 'text-fri' : 'text-accent'}`}>{day}</span>
+    <div className="grid gap-x-4 gap-y-1 p-5 sm:grid-cols-[56px_minmax(0,1fr)]">
+      <span className={`text-sm font-semibold leading-6 ${day === 'Fri' ? 'text-fri' : 'text-muted'}`}>{day}</span>
       <div className="min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="font-bold">{title}</div>
+            <div className="font-semibold leading-6">{title}</div>
             {media ? (
               <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-                <span className="fle-tag fle-tag-lime">
+                <span className="fle-tag fle-tag-neutral">
                   {media.kind === 'youtube' ? 'YouTube' : media.kind === 'video' ? 'Video file' : 'PDF'}
                 </span>
-                <button type="button" onClick={() => open(media)} className="truncate font-semibold text-accent hover:underline">{media.title || 'Open ↗'}</button>
+                <button type="button" onClick={() => open(media)} className="truncate font-semibold text-accent hover:underline">{media.title || 'Open'}</button>
               </div>
             ) : (
               <div className="mt-1 text-sm text-muted">Nothing attached. Students see "coming soon".</div>
@@ -162,7 +173,7 @@ function MediaRow({ lessonKey, day, title, media, onChange }: {
           </div>
           {!editing && (
             <div className="flex gap-2 text-sm font-semibold">
-              <button type="button" onClick={() => setEditing(true)} className="rounded-md border border-line px-3 py-1.5 hover:border-fg">
+              <button type="button" onClick={() => setEditing(true)} className="fle-btn fle-btn-secondary fle-btn-sm">
                 {media ? 'Replace' : 'Add video or PDF'}
               </button>
               {media && (confirmRemove ? (
